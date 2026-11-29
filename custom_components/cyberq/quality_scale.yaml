@@ -39,8 +39,10 @@ rules:
   log-when-unavailable: done
   parallel-updates: todo
   reauthentication-flow:
-    status: exempt
-    comment: CyberQ devices do not require authentication
+    status: todo
+    comment: >-
+      Firmware 1.0 and later can require an HTTP username and password,
+      which the config flow can't enter yet
   test-coverage: done
 
   # Gold
@@ -66,8 +68,8 @@ rules:
   entity-device-class:
     status: todo
     comment: >-
-      Proportional band and alarm deviation are temperature deltas but use
-      the temperature device class
+      Cycle time and the timer have no duration device class, and the
+      fan shorted binary sensor has no problem device class
   entity-disabled-by-default: done
   entity-translations:
     status: todo
