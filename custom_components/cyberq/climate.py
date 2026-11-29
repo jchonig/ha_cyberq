@@ -33,6 +33,7 @@ from homeassistant.components.climate import (
     ENTITY_ID_FORMAT,
     ClimateEntity,
     ClimateEntityFeature,
+    HVACAction,
     HVACMode,
 )
 from homeassistant.const import PRECISION_TENTHS, UnitOfTemperature
@@ -63,6 +64,7 @@ async def async_setup_entry(
                 cyberq_temp_key="COOK_TEMP",
                 cyberq_setpoint_key="COOK_SET",
                 cyberq_status_key="COOK_STATUS",
+                cyberq_output_key="OUTPUT_PERCENT",
                 prefix="pit",
                 translation_placeholders={"cook_name": "Pit"},
             ),
@@ -118,6 +120,7 @@ class CyberqClimate(CoordinatorEntity[CyberqDataUpdateCoordinator], ClimateEntit
         cyberq_temp_key: str,
         cyberq_setpoint_key: str,
         cyberq_status_key: str,
+        cyberq_output_key: str | None = None,
     ) -> None:
         """Initialize the climate device."""
         super().__init__(coordinator)
@@ -126,6 +129,7 @@ class CyberqClimate(CoordinatorEntity[CyberqDataUpdateCoordinator], ClimateEntit
         self._cyberq_temp_key = cyberq_temp_key
         self._cyberq_setpoint_key = cyberq_setpoint_key
         self._cyberq_status_key = cyberq_status_key
+        self._cyberq_output_key = cyberq_output_key
         self._attr_translation_key = "probe"
         self._attr_translation_placeholders = translation_placeholders
         self._attr_max_temp = float(
@@ -152,15 +156,17 @@ class CyberqClimate(CoordinatorEntity[CyberqDataUpdateCoordinator], ClimateEntit
             )
         except ValueError:
             self._attr_current_temperature = None
-        if self._attr_target_temperature == self._attr_min_temp or getattr(
-            self.coordinator.data, self._cyberq_status_key
-        ).value in ("error", "shutdown"):
-            self._attr_hvac_mode = HVACMode.OFF
-        else:
-            self._attr_hvac_mode = HVACMode.HEAT
-        self._attr_icon = STATUS_ICONS[
-            getattr(self.coordinator.data, self._cyberq_status_key).index
-        ]
+        status = getattr(self.coordinator.data, self._cyberq_status_key)
+        # The controller is heat-only, so the mode stays HEAT. Only the
+        # pit drives the fan; food probes just measure and have no action.
+        if self._cyberq_output_key is not None:
+            if status.value == "shutdown":
+                self._attr_hvac_action = HVACAction.OFF
+            elif getattr(self.coordinator.data, self._cyberq_output_key).value > 0:
+                self._attr_hvac_action = HVACAction.HEATING
+            else:
+                self._attr_hvac_action = HVACAction.IDLE
+        self._attr_icon = STATUS_ICONS[status.index]
 
     @callback
     def _handle_coordinator_update(self) -> None:
@@ -168,10 +174,10 @@ class CyberqClimate(CoordinatorEntity[CyberqDataUpdateCoordinator], ClimateEntit
         self._update_sub()
         self.async_write_ha_state()
 
-    async def async_set_temperature(self, **kwags: Any) -> None:
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set new target temperature."""
         await self.coordinator.cyberq.async_set(
-            self._cyberq_setpoint_key, kwags["temperature"]
+            self._cyberq_setpoint_key, kwargs["temperature"]
         )
         await self.coordinator.async_request_refresh()
         self.async_write_ha_state()

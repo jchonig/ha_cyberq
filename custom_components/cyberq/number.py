@@ -60,7 +60,8 @@ async def async_setup_entry(
                 icon="mdi:thermometer-lines",
                 cyberq_name_key="COOK_PROPBAND",
                 step=1,
-                device_class=NumberDeviceClass.TEMPERATURE,
+                # A temperature difference: no device class, so HA does
+                # not convert it as an absolute temperature.
                 unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
                 disabled=True,
             ),
@@ -79,8 +80,8 @@ async def async_setup_entry(
                 icon="mdi:thermometer-alert",
                 cyberq_name_key="ALARMDEV",
                 step=1,
-                device_class=NumberDeviceClass.TEMPERATURE,
-                unit_of_measurement=UnitOfTime.SECONDS,
+                # A temperature difference, like COOK_PROPBAND.
+                unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
                 disabled=True,
             ),
             CyberqNumber(

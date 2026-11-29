@@ -27,7 +27,9 @@ SOFTWARE.
 from __future__ import annotations
 
 import logging
+from asyncio import timeout
 from typing import Any
+from xml.parsers.expat import ExpatError
 
 import aiohttp
 import voluptuous as vol
@@ -62,9 +64,13 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
         port=data[CONF_PORT],
     )
     try:
-        await cyberq.async_update()
-    except aiohttp.ClientError as error:
+        async with timeout(20):
+            await cyberq.async_update()
+    except (TimeoutError, aiohttp.ClientError) as error:
         raise CannotConnect from error
+    except ExpatError as error:
+        _LOGGER.warning("CyberQ at %s returned invalid XML: %s", data[CONF_HOST], error)
+        raise InvalidResponse from error
 
     return {
         "title": data[CONF_HOST],
@@ -87,6 +93,8 @@ class CyberqConfigFlow(ConfigFlow, domain=DOMAIN):
                 info = await validate_input(self.hass, user_input)
             except CannotConnect:
                 errors["base"] = "cannot_connect"
+            except InvalidResponse:
+                errors["base"] = "invalid_response"
             except Exception:
                 _LOGGER.exception("Unexpected exception")
                 errors["base"] = "unknown"
@@ -102,3 +110,7 @@ class CyberqConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class CannotConnect(HomeAssistantError):
     """Error to indicate we cannot connect."""
+
+
+class InvalidResponse(HomeAssistantError):
+    """Error to indicate the device returned data we cannot parse."""

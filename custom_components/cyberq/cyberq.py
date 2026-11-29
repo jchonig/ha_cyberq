@@ -165,8 +165,8 @@ class CyberqSensorList(CyberqSensor):
     def accept(self, value: Any) -> Self:
         """Import a value from device."""
         index = int(value)
-        if index > len(self.values):
-            raise ValueError(f"Invalid import value for {self.name}: {self.value}")
+        if not 0 <= index < len(self.values):
+            raise ValueError(f"Invalid import value for {self.name}: {value}")
         self.index = index
         return self
 
@@ -620,6 +620,10 @@ class CyberqDevice:
         The CyberQ handles one request at a time, so values on the same
         page are sent in one POST, and the config is read back once.
         """
+        # Write the read-back config into a copy, so the coordinator's
+        # current data stays unchanged and the next refresh sees the
+        # new values as a change.
+        self._sensors = copy.deepcopy(self._sensors)
         pages: dict[str, dict[str, Any]] = {}
         for key, value in values.items():
             _LOGGER.debug("Setting %s %s", key, value)

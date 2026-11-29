@@ -10,6 +10,7 @@
 	},
 	"error": {
 	    "cannot_connect": "Unable to connect to the CyberQ device.",
+	    "invalid_response": "The CyberQ returned invalid XML. This can be caused by special characters in its settings, such as the email settings; clear them in the CyberQ web interface and try again.",
 	    "unknown": "Unknown error occurred."
 	},
 	"abort": {

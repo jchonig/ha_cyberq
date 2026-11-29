@@ -132,8 +132,16 @@ async def async_setup_entry(
     async_add_entities(
         CyberqSensor(coordinator, description)
         for description in SENSOR_TYPES
-        if description.value(coordinator.data) is not None
+        if _exists(description, coordinator.data)
     )
+
+
+def _exists(description: CyberqSensorEntityDescription, data: CyberqSensors) -> bool:
+    """Return whether the device reports a value for this sensor."""
+    try:
+        return description.value(data) is not None
+    except AttributeError:
+        return False
 
 
 class CyberqSensor(CoordinatorEntity[CyberqDataUpdateCoordinator], SensorEntity):

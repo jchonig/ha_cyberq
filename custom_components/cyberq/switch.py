@@ -84,7 +84,6 @@ class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity)
     """Define an Cyberq binary sensor."""
 
     _attr_has_entity_name = True
-    _attr_native_value: bool
 
     def __init__(
         self,
@@ -110,25 +109,23 @@ class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity)
         self._attr_entity_registry_enabled_default = not disabled
 
     @property
-    def is_on(self) -> bool:
-        """Return the state of the sensor."""
-        return self._attr_native_value
+    def is_on(self) -> bool | None:
+        """Return the state of the switch."""
+        sensor = getattr(self.coordinator.data, self._cyberq_name_key, None)
+        return None if sensor is None else sensor.value
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         await self.coordinator.cyberq.async_set(self._cyberq_name_key, 1)
+        await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         await self.coordinator.cyberq.async_set(self._cyberq_name_key, 0)
+        await self.coordinator.async_request_refresh()
 
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
         self._attr_available = hasattr(self.coordinator.data, self._cyberq_name_key)
-        if not self._attr_available:
-            return
-        self._attr_native_value = getattr(
-            self.coordinator.data, self._cyberq_name_key
-        ).value
         self.async_write_ha_state()
