@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -22,7 +24,14 @@ from custom_components.cyberq.cyberq import (
     Page,
 )
 
-from .conftest import HOST, WIFI_MAC, WIFI_SERIAL, FakeCyberqWifi
+from .conftest import (
+    CLOUD_MAC,
+    CLOUD_SERIAL,
+    HOST,
+    WIFI_MAC,
+    WIFI_SERIAL,
+    FakeCyberq,
+)
 
 
 def test_boolean() -> None:
@@ -153,9 +162,7 @@ def test_sensors_copy_and_compare() -> None:
     assert set(sensors.sensors) == {"COOK_SET", "COOK_NAME"}
 
 
-async def test_wifi_update(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
-) -> None:
+async def test_wifi_update(hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq) -> None:
     """A CyberQ WiFi is read from config.xml and status.xml."""
     cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
     data = await cyberq.async_update()
@@ -166,7 +173,8 @@ async def test_wifi_update(
     assert cyberq.serial_number == WIFI_SERIAL
     assert cyberq.name == f"CyberQ {WIFI_SERIAL}"
     assert cyberq.sw_version == "1.7"
-    assert cyberq.hw_version == ""
+    # From wifi.htm, which splits the versions over two lines (#6).
+    assert cyberq.hw_version == "2.49.12"
     assert str(cyberq) == f"Cyberq http://{HOST}:80: serial 3456 MAC: {WIFI_MAC}"
     assert cyberq.sensors is data
 
@@ -196,7 +204,7 @@ async def test_wifi_update(
 
 
 async def test_wifi_propband_and_alarmdev_in_degrees(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """The device reports 300 and 270 for 30.0 and 27.0 degrees F."""
     data = await CyberqDevice(HOST, async_get_clientsession(hass)).async_update()
@@ -205,7 +213,7 @@ async def test_wifi_propband_and_alarmdev_in_degrees(
 
 
 async def test_wifi_reads_config_on_every_update(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """
     The WiFi re-reads config.xml on every update.
@@ -220,9 +228,11 @@ async def test_wifi_reads_config_on_every_update(
 
     assert mock_cyberq_wifi.gets("config.xml") == 2
     assert data.COOK_SET.value == 250.0
+    # The versions are only read once.
+    assert mock_cyberq_wifi.gets("wifi.htm") == 1
 
 
-async def test_wifi_set(hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi) -> None:
+async def test_wifi_set(hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq) -> None:
     """Values are posted to their page by name, then config.xml is re-read."""
     cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
     await cyberq.async_update()
@@ -236,7 +246,7 @@ async def test_wifi_set(hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi) -
 
 
 async def test_wifi_set_many_groups_by_page(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """Values on the same page are sent in one POST."""
     cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
@@ -253,7 +263,7 @@ async def test_wifi_set_many_groups_by_page(
 
 
 async def test_set_leaves_previous_data_unchanged(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """
     A set writes into a copy of the data (#133).
@@ -272,7 +282,7 @@ async def test_set_leaves_previous_data_unchanged(
 
 
 async def test_set_rejects_read_only(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """Read-only values are not posted."""
     cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
@@ -281,3 +291,105 @@ async def test_set_rejects_read_only(
     with pytest.raises(ValueError, match="Read only"):
         await cyberq.async_set("COOK_TEMP", 100)
     assert mock_cyberq_wifi.posts == []
+
+
+async def test_cloud_update(hass: HomeAssistant, mock_cyberq_cloud: FakeCyberq) -> None:
+    """A CyberQ Cloud is read from its HTML pages and status.xml."""
+    cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
+    data = await cyberq.async_update()
+
+    assert cyberq.cyberq_cloud is True
+    assert cyberq.model == "CyberQ Cloud"
+    assert cyberq.mac == CLOUD_MAC
+    assert cyberq.serial_number == CLOUD_SERIAL
+    assert cyberq.sw_version == "4.08"
+    assert cyberq.hw_version == "2.49.12"
+
+    assert data.COOK_NAME.value == "Thanksgiving"
+    assert data.COOK_SET.value == 300.0
+    assert data.COOK_TEMP.value == 73.2
+    assert data.COOK_STATUS.value == "ok"
+    assert data.FOOD1_NAME.value == "Breast"
+    assert data.FOOD1_SET.value == 160.0
+    assert data.FOOD3_SET.value == 32.0
+    assert data.OUTPUT_PERCENT.value == 100
+    assert data.FAN_SHORTED.value is False
+    assert data.COOKHOLD.value == 200.0
+    assert data.COOK_CYCTIME.value == 6
+    assert data.COOK_PROPBAND.value == 30.0
+    assert data.TIMEOUT_ACTION.value == "No Action"
+    assert data.COOK_RAMP.value == "None"
+    assert data.OPENDETECT.value is True
+    assert data.LCD_BACKLIGHT.value == 100
+    assert data.LCD_CONTRAST.value == 10
+    assert data.DEG_UNITS.value == "Fahrenheit"
+    assert data.ALARM_BEEPS.value == "5"
+    assert data.MENU_SCROLLING.value is False
+
+
+async def test_cloud_reads_pages_every_10_minutes(
+    hass: HomeAssistant,
+    mock_cyberq_cloud: FakeCyberq,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The Cloud's HTML pages are re-read every 10 minutes, status.xml always."""
+    cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
+    await cyberq.async_update()
+    freezer.tick(dt.timedelta(minutes=9))
+    await cyberq.async_update()
+    assert mock_cyberq_cloud.gets("control.htm") == 1
+    assert mock_cyberq_cloud.gets("status.xml") == 2
+
+    freezer.tick(dt.timedelta(minutes=2))
+    await cyberq.async_update()
+    assert mock_cyberq_cloud.gets("control.htm") == 2
+    # The MAC and versions are only read once.
+    assert mock_cyberq_cloud.gets("wifi.htm") == 1
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "page", "field", "expected"),
+    [
+        ("COOK_SET", 250, "index.htm", "COOK_SET", 250.0),
+        ("COOK_NAME", "Ribs", "index.htm", "COOK_NAME", "Ribs"),
+        ("COOK_PROPBAND", 25, "control.htm", "PROPBAND", 25.0),
+        ("ALARMDEV", 20, "control.htm", "ALARMDEV", 20.0),
+        ("KEY_BEEPS", 1, "system.htm", "KEY_BEEPS", True),
+        ("COOK_CYCTIME", 8, "control.htm", "CYCTIME", 8),
+        ("LCD_CONTRAST", 20, "system.htm", "LCD_CONTRAST", 20),
+    ],
+)
+async def test_cloud_set(
+    hass: HomeAssistant,
+    mock_cyberq_cloud: FakeCyberq,
+    key: str,
+    value: object,
+    page: str,
+    field: str,
+    expected: object,
+) -> None:
+    """The Cloud's reply to a POST is the updated page, which is parsed."""
+    cyberq = CyberqDevice(HOST, async_get_clientsession(hass))
+    await cyberq.async_update()
+    reads = mock_cyberq_cloud.gets(page)
+
+    await cyberq.async_set(key, value)
+
+    assert mock_cyberq_cloud.posts == [(page, {field: value})]
+    assert mock_cyberq_cloud.ignored == []
+    assert mock_cyberq_cloud.gets(page) == reads
+    assert getattr(cyberq.sensors, key).value == expected
+
+
+async def test_cloud_reads_every_form_value(
+    hass: HomeAssistant, mock_cyberq_cloud: FakeCyberq
+) -> None:
+    """
+    Values the Cloud only reports in its forms are read.
+
+    system.htm ends with "KEY_BEEPS.selectedIndex = 0;} " and control.htm
+    has "_ALARMDEV.value = TempPICToHTML(500,1);".
+    """
+    data = await CyberqDevice(HOST, async_get_clientsession(hass)).async_update()
+    assert data.KEY_BEEPS.value is False
+    assert data.ALARMDEV.value == 50.0

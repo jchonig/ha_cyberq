@@ -12,7 +12,15 @@ from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 from custom_components.cyberq.const import DOMAIN
 from custom_components.cyberq.strategy import STRATEGY_FILE, STRATEGY_URL
 
-from .conftest import HOST, WIFI_MAC, WIFI_SERIAL, FakeCyberqWifi
+from .conftest import (
+    CLOUD_MAC,
+    CLOUD_SERIAL,
+    HOST,
+    WIFI_MAC,
+    WIFI_SERIAL,
+    FakeCyberq,
+    async_setup_integration,
+)
 
 
 async def test_setup_and_unload(
@@ -39,14 +47,33 @@ async def test_device_info(
     assert device.model == "CyberQ WiFi"
     assert device.serial_number == WIFI_SERIAL
     assert device.sw_version == "1.7"
+    assert device.hw_version == "2.49.12"
     assert device.connections == {(dr.CONNECTION_NETWORK_MAC, WIFI_MAC.lower())}
     assert device.configuration_url == f"http://{HOST}/"
+
+
+async def test_cloud_device_info(
+    hass: HomeAssistant,
+    cloud_config_entry: MockConfigEntry,
+    mock_cyberq_cloud: FakeCyberq,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """A CyberQ Cloud sets up, with its hardware version from wifi.htm."""
+    await async_setup_integration(hass, cloud_config_entry)
+    assert cloud_config_entry.state is ConfigEntryState.LOADED
+
+    device = device_registry.async_get_device(identifiers={(DOMAIN, CLOUD_SERIAL)})
+    assert device is not None
+    assert device.model == "CyberQ Cloud"
+    assert device.sw_version == "4.08"
+    assert device.hw_version == "2.49.12"
+    assert device.connections == {(dr.CONNECTION_NETWORK_MAC, CLOUD_MAC.lower())}
 
 
 async def test_setup_retry_when_unreachable(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
 ) -> None:
     """A device that can't be reached on startup is retried."""
     mock_cyberq_wifi.error = aiohttp.ClientError()

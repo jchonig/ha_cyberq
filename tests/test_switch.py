@@ -24,7 +24,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberqWifi, async_poll, entity_id
+from .conftest import FakeCyberq, async_poll, entity_id
 
 # All switches are disabled by default; enabling them used to raise
 # AttributeError when their state was first written (#132).
@@ -50,7 +50,7 @@ async def test_entities(
 async def test_turn_off_and_on(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """Turning a switch off and on posts the value and refreshes (#132)."""

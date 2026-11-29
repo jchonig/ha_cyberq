@@ -15,7 +15,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from .conftest import (
     DEVICE_NAME,
-    FakeCyberqWifi,
+    FakeCyberq,
     async_poll,
     async_setup_integration,
     entity_id,
@@ -43,7 +43,7 @@ async def test_entities(
 async def test_status_icon_follows_status(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """A probe's status icon changes with its status."""
@@ -71,7 +71,7 @@ async def test_status_icon_at_setup(
 async def test_missing_key_skips_sensor(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     entity_registry: er.EntityRegistry,
 ) -> None:
     """A value the device doesn't report skips its sensor (#136)."""

@@ -67,7 +67,8 @@ file.
 The tests in `tests/` run against Home Assistant 2024.12.0, the minimum
 version in `hacs.json`, using
 [pytest-homeassistant-custom-component][phcc]. They don't need a CyberQ:
-`tests/fixtures/` holds pages captured from a real device, and
+`tests/fixtures/` holds pages captured from a CyberQ WiFi and a CyberQ
+Cloud, and
 `tests/conftest.py` serves them in place of the device and applies the
 values the integration posts. CI runs them on every push. To run them
 locally in a Docker container:
@@ -98,10 +99,11 @@ for p in status.xml config.xml wifi.htm index.htm control.htm system.htm; do
 done
 ```
 
-Before committing them, replace the WiFi SSID and key, any email
-settings and passwords, the static IP settings and the MAC address with
-placeholders. Keep the CRLF line endings: the parsers split on them, and
-`.gitattributes` stops Git from converting them.
+Before committing them, replace the WiFi SSIDs and keys (the Cloud's
+hotspot SSID ends in its MAC), any email settings and passwords, the IP
+settings and the MAC address with placeholders. Keep the line endings
+as captured: the parsers split on CRLF, and `.gitattributes` stops Git
+from converting them.
 
 [phcc]: https://github.com/MatthewFlamm/pytest-homeassistant-custom-component
 

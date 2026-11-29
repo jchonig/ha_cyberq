@@ -338,7 +338,7 @@ CYBERQ_SENSORS: Final = {
     "COOK_CYCTIME": CyberqSensorNumber(
         "COOK_CYCTIME",
         alias="CYCTIME",
-        page=Page.INDEX,
+        page=Page.CONTROL,
         min_value=CYBERQ_CYCLETIME_MIN,
         max_value=CYBERQ_CYCLETIME_MAX,
     ),
@@ -346,7 +346,7 @@ CYBERQ_SENSORS: Final = {
     "COOK_PROPBAND": CyberqSensorTemperatureDifference(
         "COOK_PROPBAND",
         alias="PROPBAND",
-        page=Page.INDEX,
+        page=Page.CONTROL,
         min_value=CYBERQ_PROPBAND_MIN,
         max_value=CYBERQ_PROPBAND_MAX,
     ),
@@ -481,17 +481,24 @@ class CyberqSensors:
 class CyberqDevice:
     """Monitor a BBQ Guru CyberQ."""
 
+    # The last value in a form's reset function ends with "}", sometimes
+    # followed by a space.
     _PARSE_VALUE_RE = re.compile(
         r"\s*document\.mainForm\.(?P<key>[A-Z1-3]+(_[A-Z]+)?)\.(selectedIndex|value)"
-        r" = (?P<value>[^;]+);$"
+        r" = (?P<value>[^;]+);}?\s*$"
     )
+    # Temperatures in tenths. The second argument is 1 for temperature
+    # differences, which have no 32 degree offset when shown in Celsius.
     _PARSE_TEMP_RE = re.compile(
-        r"\s*document\.mainForm\._(?P<key>[A-Z1-3]+_SET|COOKHOLD)\.value"
-        r" = TempPICToHTML\((?P<value>\d+),0\);}?$"
+        r"\s*document\.mainForm\._(?P<key>[A-Z1-3]+_SET|COOKHOLD|ALARMDEV|PROPBAND)"
+        r"\.value = TempPICToHTML\((?P<value>\d+),\s*[01]\);}?\s*$"
     )
     _MAC_RE = re.compile(r"\b(?P<mac>([A-Z0-9]{2}:){5}[A-Z0-9]{2})\b")
+    # "<th>FW Version</th><td>4.08, 2.49.12</td>": software, then hardware.
+    # The WiFi puts the <td> on the next line.
     _VERSIONS_RE = re.compile(
-        r"FW Version<.*>(?P<sw_version>[0-9\.]+),\s*(?P<hw_version>[0-9\.]+)<"
+        r"FW Version</th>\s*<td[^>]*>\s*(?P<sw_version>[0-9.]+),"
+        r"\s*(?P<hw_version>[0-9.]+)\s*<"
     )
     _NAME_RE = re.compile(r"^[\w ]+$")
 
@@ -531,18 +538,18 @@ class CyberqDevice:
             return await response.text()
 
     async def _wifi(self) -> None:
-        """Read WiFi config page."""
+        """Read the MAC address and versions from the WiFi config page."""
         text = await self._get(self._wifi_url)
         for line in text.split("\r\n"):
             match = self._MAC_RE.search(line)
             if match:
                 self.mac = match.group("mac")
                 self.serial_number = "".join(self.mac.split(":")[4:6])
-                continue
-            match = self._VERSIONS_RE.search(line)
-            if match:
-                self.sw_version = match.group("sw_version")
-                self.hw_version = match.group("hw_version")
+                break
+        match = self._VERSIONS_RE.search(text)
+        if match:
+            self.sw_version = match.group("sw_version")
+            self.hw_version = match.group("hw_version")
 
     def _parse_html(self, response: str) -> None:
         """Parse the HTML response."""
@@ -574,7 +581,8 @@ class CyberqDevice:
                 xml_config = await self._get(self._config_xml)
             except aiohttp.client_exceptions.ClientResponseError:
                 self.cyberq_cloud = True
-                await self._wifi()
+            # Only wifi.htm has the hardware version (and the Cloud's MAC).
+            await self._wifi()
 
         if not self.cyberq_cloud:
             if not xml_config:
@@ -652,9 +660,9 @@ class CyberqDevice:
             _LOGGER.debug("Setting %s %s", key, value)
             sensor = getattr(self._sensors, key)
             _value = sensor.export(value)
-            _key = (
-                sensor.alias if self.cyberq_cloud and sensor.alias is not None else key
-            )
+            # The alias is the name the device's form uses; status.xml
+            # uses the other one.
+            _key = sensor.alias if sensor.alias is not None else key
             _LOGGER.warning("Cyberq.async_set(%s, %s)", _key, _value)
             pages.setdefault(sensor.page, {})[_key] = _value
 

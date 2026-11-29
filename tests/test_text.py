@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberqWifi, entity_id
+from .conftest import FakeCyberq, entity_id
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ async def test_entities(
 async def test_set_value(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
 ) -> None:
     """A new name is posted and shows up right away (#133)."""
     probe1 = entity_id(hass, "text", "probe1_name")

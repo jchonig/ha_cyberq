@@ -24,7 +24,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberqWifi, async_poll, entity_id
+from .conftest import FakeCyberq, async_poll, entity_id
 
 pytestmark = pytest.mark.usefixtures("us_customary_units")
 
@@ -63,7 +63,7 @@ async def test_mode_is_always_heat(
 async def test_pit_action_follows_fan(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """The pit is idle with the fan off, heating with it on, off on shutdown."""
@@ -101,7 +101,7 @@ async def test_open_probe_has_no_temperature(
 async def test_set_temperature(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
 ) -> None:
     """
     A new setpoint is posted and shows up right away (#133).

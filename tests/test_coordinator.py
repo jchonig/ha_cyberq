@@ -9,7 +9,7 @@ from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from .conftest import FakeCyberqWifi, async_poll, entity_id, load_page
+from .conftest import FakeCyberq, async_poll, entity_id, load_page
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def platforms() -> list[Platform]:
 async def test_poll_updates_entities(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """A changed value shows up on the next poll."""
@@ -40,7 +40,7 @@ async def test_poll_updates_entities(
 async def test_poll_failure_and_recovery(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
     error: Exception,
 ) -> None:
@@ -59,7 +59,7 @@ async def test_poll_failure_and_recovery(
 async def test_poll_invalid_xml(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """Invalid XML from the device is a failed update, not a crash."""

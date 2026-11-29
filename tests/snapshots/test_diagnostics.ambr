@@ -2,7 +2,7 @@
 # name: test_diagnostics
   dict({
     'hostname': '**REDACTED**',
-    'hw_version': '',
+    'hw_version': '2.49.12',
     'macaddress': '**REDACTED**',
     'manufacturer': 'BBQ Guru',
     'model': 'CyberQ WiFi',
@@ -38,7 +38,7 @@
       }),
       'COOK_CYCTIME': dict({
         '_alias': 'CYCTIME',
-        '_page': <Page.INDEX: 'index.htm'>,
+        '_page': <Page.CONTROL: 'control.htm'>,
         '_value': 6,
         'max_value': 30,
         'min_value': 1,
@@ -53,7 +53,7 @@
       }),
       'COOK_PROPBAND': dict({
         '_alias': 'PROPBAND',
-        '_page': <Page.INDEX: 'index.htm'>,
+        '_page': <Page.CONTROL: 'control.htm'>,
         '_value': 30.0,
         'max_value': 100,
         'min_value': 5,

@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.cyberq.const import DOMAIN
 from custom_components.cyberq.services import SERVICE_RESET_COOK
 
-from .conftest import WIFI_SERIAL, FakeCyberqWifi
+from .conftest import WIFI_SERIAL, FakeCyberq
 
 
 def _device_id(device_registry: dr.DeviceRegistry) -> str:
@@ -25,7 +25,7 @@ def _device_id(device_registry: dr.DeviceRegistry) -> str:
 async def test_reset_cook(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """Names go back to their defaults and the ramp is turned off."""
@@ -55,7 +55,7 @@ async def test_reset_cook(
 async def test_reset_cook_write_failure(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """A failed write is reported to the caller."""

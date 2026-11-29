@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberqWifi, entity_id
+from .conftest import FakeCyberq, entity_id
 
 pytestmark = pytest.mark.usefixtures("entity_registry_enabled_by_default")
 
@@ -43,7 +43,7 @@ async def test_entities(
 async def test_select_option(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
 ) -> None:
     """The option's index is posted and the option shows up right away."""
     ramp = entity_id(hass, "select", "cook_ramp")

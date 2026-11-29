@@ -16,7 +16,14 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.cyberq.const import DOMAIN
 
-from .conftest import HOST, PORT, WIFI_SERIAL, FakeCyberqWifi, load_page
+from .conftest import (
+    CLOUD_SERIAL,
+    HOST,
+    PORT,
+    WIFI_SERIAL,
+    FakeCyberq,
+    load_page,
+)
 
 USER_INPUT = {CONF_HOST: HOST, CONF_PORT: PORT}
 
@@ -32,7 +39,7 @@ def mock_setup_entry() -> Generator[AsyncMock]:
 
 async def test_user_flow(
     hass: HomeAssistant,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     mock_setup_entry: AsyncMock,
 ) -> None:
     """The user enters a host and gets an entry named after it."""
@@ -53,6 +60,20 @@ async def test_user_flow(
     assert len(mock_setup_entry.mock_calls) == 1
 
 
+async def test_user_flow_cloud(
+    hass: HomeAssistant, mock_cyberq_cloud: FakeCyberq
+) -> None:
+    """A CyberQ Cloud gets an entry with the serial from its MAC."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], USER_INPUT
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == CLOUD_SERIAL
+
+
 @pytest.mark.parametrize(
     ("error", "reason"),
     [
@@ -63,7 +84,7 @@ async def test_user_flow(
 )
 async def test_user_flow_errors(
     hass: HomeAssistant,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     error: Exception,
     reason: str,
 ) -> None:
@@ -86,7 +107,7 @@ async def test_user_flow_errors(
 
 
 async def test_user_flow_invalid_xml(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """
     Invalid XML gets its own error (#137).
@@ -112,7 +133,7 @@ async def test_user_flow_invalid_xml(
 
 
 async def test_user_flow_timeout_is_bounded(
-    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberqWifi
+    hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq
 ) -> None:
     """A device that never answers times out instead of hanging (#137)."""
 
@@ -141,7 +162,7 @@ async def test_user_flow_timeout_is_bounded(
 
 async def test_user_flow_already_configured(
     hass: HomeAssistant,
-    mock_cyberq_wifi: FakeCyberqWifi,
+    mock_cyberq_wifi: FakeCyberq,
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """A device that is already set up is not added twice."""
