@@ -81,6 +81,25 @@ async def test_reset_cook_unknown_device(
     assert exc_info.value.translation_key == "device_not_found"
 
 
+async def test_reset_cook_other_integration(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """A device of another integration is rejected."""
+    other = MockConfigEntry(domain="other")
+    other.add_to_hass(hass)
+    device = device_registry.async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("other", "1")}
+    )
+
+    with pytest.raises(ServiceValidationError) as exc_info:
+        await hass.services.async_call(
+            DOMAIN, SERVICE_RESET_COOK, {ATTR_DEVICE_ID: device.id}, blocking=True
+        )
+    assert exc_info.value.translation_key == "device_not_found"
+
+
 async def test_reset_cook_device_not_loaded(
     hass: HomeAssistant,
     init_integration: MockConfigEntry,

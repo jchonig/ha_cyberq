@@ -37,7 +37,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorEntityDescription,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -114,7 +114,9 @@ SENSOR_TYPES: tuple[CyberqSensorEntityDescription, ...] = (
     CyberqSensorEntityDescription(
         key="timer_curr",
         translation_key="timer_curr",
-        value=lambda data: data.TIMER_CURR.value,
+        value=lambda data: data.TIMER_CURR.seconds,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
         icon="mdi:timer",
         entity_registry_enabled_default=False,
     ),

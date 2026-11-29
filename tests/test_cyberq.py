@@ -90,6 +90,7 @@ def test_timer() -> None:
     """Timers must look like HH:MM:SS."""
     sensor = CyberqSensorTimer("TIMER_CURR", read_only=True)
     assert sensor.accept("01:02:03").value == "01:02:03"
+    assert sensor.seconds == 3723
     with pytest.raises(ValueError, match="Invalid timer"):
         sensor.accept("1:02:03")
     with pytest.raises(ValueError, match="Read only"):
@@ -160,6 +161,19 @@ def test_sensors_copy_and_compare() -> None:
     assert sensors.COOK_SET.value == 225.0
     assert "COOK_NAME=Name: COOK_NAME" in str(sensors)
     assert set(sensors.sensors) == {"COOK_SET", "COOK_NAME"}
+
+
+def test_sensor_hash_and_compare() -> None:
+    """Sensors with the same name and value are equal and hash alike."""
+    first = CyberqSensorNumber("LCD_BACKLIGHT", min_value=0, max_value=100)
+    second = CyberqSensorNumber("LCD_BACKLIGHT", min_value=0, max_value=100)
+    first.accept("50")
+    second.accept("50")
+    assert first == second
+    assert hash(first) == hash(second)
+    assert first != "50"
+    second.accept("60")
+    assert first != second
 
 
 def test_sensors_unhashable() -> None:

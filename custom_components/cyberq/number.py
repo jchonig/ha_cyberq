@@ -72,6 +72,7 @@ async def async_setup_entry(
                 cyberq_name_key="COOK_CYCTIME",
                 step=1,
                 unit_of_measurement=UnitOfTime.SECONDS,
+                device_class=NumberDeviceClass.DURATION,
                 disabled=True,
             ),
             CyberqNumber(

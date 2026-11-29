@@ -22,7 +22,7 @@
     'name': None,
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
     'original_icon': 'mdi:fan-alert',
     'original_name': 'Fan output shorted',
     'platform': 'cyberq',
@@ -36,6 +36,7 @@
 # name: test_fan_shorted[binary_sensor.cyberq_3456_fan_shorted-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'device_class': 'problem',
       'friendly_name': 'CyberQ 3456 Fan output shorted',
       'icon': 'mdi:fan-alert',
     }),

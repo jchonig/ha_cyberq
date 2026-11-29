@@ -88,3 +88,18 @@ async def test_missing_key_skips_sensor(
     assert not entity_registry.async_get_entity_id(
         "sensor", "cyberq", f"{DEVICE_NAME}_timer_curr"
     )
+
+
+async def test_timer_in_seconds(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_cyberq_wifi: FakeCyberq,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The time left is a duration in seconds."""
+    timer = entity_id(hass, "sensor", "timer_curr")
+    assert hass.states.get(timer).state == "0"
+
+    mock_cyberq_wifi.set_raw("TIMER_CURR", "01:30:05")
+    await async_poll(hass, freezer)
+    assert hass.states.get(timer).state == "5405"

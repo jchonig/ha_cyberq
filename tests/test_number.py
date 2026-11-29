@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import copy
+import re
+
 import pytest
 from homeassistant.components.number import (
     ATTR_VALUE,
@@ -14,6 +17,7 @@ from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
+    STATE_UNKNOWN,
     Platform,
     UnitOfTemperature,
 )
@@ -26,7 +30,9 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberq, async_setup_integration, entity_id
+from custom_components.cyberq.const import DOMAIN
+
+from .conftest import CLOUD_SERIAL, FakeCyberq, async_setup_integration, entity_id
 
 pytestmark = pytest.mark.usefixtures("entity_registry_enabled_by_default")
 
@@ -151,3 +157,34 @@ async def test_differences_are_not_converted(
     hold = hass.states.get(entity_id(hass, "number", "cook_hold"))
     assert hold.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfTemperature.CELSIUS
     assert float(hold.state) == pytest.approx(93.3, abs=0.1)
+
+
+async def test_missing_value(
+    hass: HomeAssistant,
+    cloud_config_entry: MockConfigEntry,
+    mock_cyberq_cloud: FakeCyberq,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A number the device doesn't report is unknown, at setup and later."""
+    page = mock_cyberq_cloud.pages["system.htm"]
+    mock_cyberq_cloud.pages["system.htm"] = re.sub(
+        r"document\.mainForm\.LCD_BACKLIGHT\.[^\r]*", "", page
+    )
+    await async_setup_integration(hass, cloud_config_entry, [Platform.NUMBER])
+
+    def state(key: str) -> str:
+        found = entity_registry.async_get_entity_id(
+            "number", DOMAIN, f"CyberQ {CLOUD_SERIAL}_{key}"
+        )
+        assert found is not None
+        return hass.states.get(found).state
+
+    assert state("lcd_backlight") == STATE_UNKNOWN
+    assert state("lcd_contrast") != STATE_UNKNOWN
+
+    coordinator = cloud_config_entry.runtime_data
+    data = copy.deepcopy(coordinator.data)
+    del data.sensors["LCD_CONTRAST"]
+    coordinator.async_set_updated_data(data)
+    await hass.async_block_till_done()
+    assert state("lcd_contrast") == STATE_UNKNOWN

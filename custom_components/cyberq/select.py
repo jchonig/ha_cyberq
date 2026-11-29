@@ -27,7 +27,6 @@ SOFTWARE.
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import EntityCategory
@@ -105,7 +104,6 @@ class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity)
         key: str,
         translation_key: str,
         options: list[str],
-        translation_placeholders: Mapping[str, str] | None = None,
         disabled: bool = False,
     ) -> None:
         """Initialize the selection device."""
@@ -115,8 +113,6 @@ class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity)
         self._cyberq_name_key = cyberq_name_key
         self._attr_name = key
         self._attr_translation_key = translation_key
-        if translation_placeholders is not None:
-            self._attr_translation_placeholders = translation_placeholders
         self._attr_icon = icon
         self._attr_options = options
         self._attr_entity_registry_enabled_default = not disabled

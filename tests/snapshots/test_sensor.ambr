@@ -351,7 +351,7 @@
     'name': None,
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <SensorDeviceClass.DURATION: 'duration'>,
     'original_icon': 'mdi:timer',
     'original_name': 'Timer remaining',
     'platform': 'cyberq',
@@ -359,21 +359,23 @@
     'supported_features': 0,
     'translation_key': 'timer_curr',
     'unique_id': 'CyberQ 3456_timer_curr',
-    'unit_of_measurement': None,
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
   })
 # ---
 # name: test_entities[sensor.cyberq_3456_timer_curr-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'device_class': 'duration',
       'friendly_name': 'CyberQ 3456 Timer remaining',
       'icon': 'mdi:timer',
+      'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
     }),
     'context': <ANY>,
     'entity_id': 'sensor.cyberq_3456_timer_curr',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': '00:00:00',
+    'state': '0',
   })
 # ---
 # name: test_entities[sensor.cyberq_3456_timer_status-entry]

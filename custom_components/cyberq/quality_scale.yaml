@@ -65,11 +65,7 @@ rules:
     status: exempt
     comment: Each config entry is a single fixed device
   entity-category: done
-  entity-device-class:
-    status: todo
-    comment: >-
-      Cycle time and the timer have no duration device class, and the
-      fan shorted binary sensor has no problem device class
+  entity-device-class: done
   entity-disabled-by-default: done
   entity-translations:
     status: todo

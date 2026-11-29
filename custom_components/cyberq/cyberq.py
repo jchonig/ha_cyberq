@@ -259,6 +259,12 @@ class CyberqSensorTimer(CyberqSensor):
         self._value = value
         return self
 
+    @property
+    def seconds(self) -> int:
+        """Return the time left in seconds."""
+        hours, minutes, seconds = (int(part) for part in self._value.split(":"))
+        return (hours * 60 + minutes) * 60 + seconds
+
     def export(self, value: Any) -> Any:
         """Prep the value for setting on the device."""
         if self.read_only:
@@ -682,9 +688,8 @@ class CyberqDevice:
 
         response = await self._get(self._status_url)
 
+        # xmltodict drops the page's XML comments.
         for key, value in xmltodict.parse(response)["nutcstatus"].items():
-            if key == "comment":
-                continue
             self._sensors.accept(key, value)
 
         return self._sensors

@@ -71,7 +71,7 @@ version in `hacs.json`, using
 Cloud, and
 `tests/conftest.py` serves them in place of the device and applies the
 values the integration posts. CI runs them on every push, and the run
-fails below 95% coverage. To run them locally in a Docker container:
+fails below 100% coverage. To run them locally in a Docker container:
 
 ```sh
 scripts/test

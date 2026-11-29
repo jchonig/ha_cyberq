@@ -85,7 +85,7 @@
     'name': None,
     'options': dict({
     }),
-    'original_device_class': None,
+    'original_device_class': <NumberDeviceClass.DURATION: 'duration'>,
     'original_icon': 'mdi:fan-clock',
     'original_name': 'Fan cycle time',
     'platform': 'cyberq',
@@ -99,6 +99,7 @@
 # name: test_entities[number.cyberq_3456_fan_cycle_time-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
+      'device_class': 'duration',
       'friendly_name': 'CyberQ 3456 Fan cycle time',
       'icon': 'mdi:fan-clock',
       'max': 30,

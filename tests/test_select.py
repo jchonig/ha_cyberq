@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import copy
+import re
+
 import pytest
 from homeassistant.components.select import (
     ATTR_OPTION,
@@ -10,7 +13,7 @@ from homeassistant.components.select import (
 from homeassistant.components.select import (
     DOMAIN as SELECT_DOMAIN,
 )
-from homeassistant.const import ATTR_ENTITY_ID, Platform
+from homeassistant.const import ATTR_ENTITY_ID, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import (
@@ -19,7 +22,9 @@ from pytest_homeassistant_custom_component.common import (
 )
 from syrupy.assertion import SnapshotAssertion
 
-from .conftest import FakeCyberq, entity_id
+from custom_components.cyberq.const import DOMAIN
+
+from .conftest import CLOUD_SERIAL, FakeCyberq, async_setup_integration, entity_id
 
 pytestmark = pytest.mark.usefixtures("entity_registry_enabled_by_default")
 
@@ -57,3 +62,34 @@ async def test_select_option(
 
     assert mock_cyberq_wifi.posts == [("control.htm", {"COOK_RAMP": 1})]
     assert hass.states.get(ramp).state == "Food 1"
+
+
+async def test_missing_value(
+    hass: HomeAssistant,
+    cloud_config_entry: MockConfigEntry,
+    mock_cyberq_cloud: FakeCyberq,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A select the device doesn't report is unknown, at setup and later."""
+    page = mock_cyberq_cloud.pages["control.htm"]
+    mock_cyberq_cloud.pages["control.htm"] = re.sub(
+        r"document\.mainForm\.TIMEOUT_ACTION\.[^\r]*", "", page
+    )
+    await async_setup_integration(hass, cloud_config_entry, [Platform.SELECT])
+
+    def state(key: str) -> str:
+        found = entity_registry.async_get_entity_id(
+            "select", DOMAIN, f"CyberQ {CLOUD_SERIAL}_{key}"
+        )
+        assert found is not None
+        return hass.states.get(found).state
+
+    assert state("timeout_action") == STATE_UNKNOWN
+    assert state("cook_ramp") != STATE_UNKNOWN
+
+    coordinator = cloud_config_entry.runtime_data
+    data = copy.deepcopy(coordinator.data)
+    del data.sensors["COOK_RAMP"]
+    coordinator.async_set_updated_data(data)
+    await hass.async_block_till_done()
+    assert state("cook_ramp") == STATE_UNKNOWN

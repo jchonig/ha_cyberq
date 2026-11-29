@@ -32,6 +32,7 @@ from dataclasses import dataclass
 
 from homeassistant.components.binary_sensor import (
     ENTITY_ID_FORMAT,
+    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
@@ -59,6 +60,7 @@ BINARY_SENSORS: tuple[CyberqBinarySensorEntityDescription, ...] = (
     CyberqBinarySensorEntityDescription(
         key="fan_shorted",
         translation_key="fan_shorted",
+        device_class=BinarySensorDeviceClass.PROBLEM,
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:fan-alert",
         value_fn=lambda data: data.FAN_SHORTED.value,
