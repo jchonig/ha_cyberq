@@ -105,8 +105,14 @@ class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity)
         self._attr_unique_id = f"{coordinator.device_info['name']}_{key}"
         self._cyberq_name_key = cyberq_name_key
         self._attr_entity_category = entity_category
-        self._attr_available = hasattr(self.coordinator.data, self._cyberq_name_key)
         self._attr_entity_registry_enabled_default = not disabled
+
+    @property
+    def available(self) -> bool:
+        """Return whether the device is reachable and reports this value."""
+        return super().available and hasattr(
+            self.coordinator.data, self._cyberq_name_key
+        )
 
     @property
     def is_on(self) -> bool | None:
@@ -127,5 +133,4 @@ class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity)
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        self._attr_available = hasattr(self.coordinator.data, self._cyberq_name_key)
         self.async_write_ha_state()
