@@ -1,0 +1,246 @@
+# serializer version: 1
+# name: test_entities[climate.cyberq_3456_food1_probe-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.cyberq_3456_food1_probe',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:check-circle',
+    'original_name': 'Food 1 probe',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': <ClimateEntityFeature: 1>,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_food1_probe',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_food1_probe-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'current_temperature': 83.0,
+      'friendly_name': 'CyberQ 3456 Food 1 probe',
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'icon': 'mdi:check-circle',
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+      'supported_features': <ClimateEntityFeature: 1>,
+      'temperature': 52.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.cyberq_3456_food1_probe',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_food2_probe-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.cyberq_3456_food2_probe',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-alert',
+    'original_name': 'Food 2 probe',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': <ClimateEntityFeature: 1>,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_food2_probe',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_food2_probe-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'current_temperature': None,
+      'friendly_name': 'CyberQ 3456 Food 2 probe',
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'icon': 'mdi:thermometer-alert',
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+      'supported_features': <ClimateEntityFeature: 1>,
+      'temperature': 180.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.cyberq_3456_food2_probe',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_food3_probe-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.cyberq_3456_food3_probe',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-alert',
+    'original_name': 'Food 3 probe',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': <ClimateEntityFeature: 1>,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_food3_probe',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_food3_probe-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'current_temperature': None,
+      'friendly_name': 'CyberQ 3456 Food 3 probe',
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'icon': 'mdi:thermometer-alert',
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+      'supported_features': <ClimateEntityFeature: 1>,
+      'temperature': 180.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.cyberq_3456_food3_probe',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_pit_probe-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'climate',
+    'entity_category': None,
+    'entity_id': 'climate.cyberq_3456_pit_probe',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-high',
+    'original_name': 'Pit probe',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': <ClimateEntityFeature: 1>,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_pit_probe',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[climate.cyberq_3456_pit_probe-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'current_temperature': 94.2,
+      'friendly_name': 'CyberQ 3456 Pit probe',
+      'hvac_action': <HVACAction.IDLE: 'idle'>,
+      'hvac_modes': tuple(
+        <HVACMode.HEAT: 'heat'>,
+      ),
+      'icon': 'mdi:thermometer-high',
+      'max_temp': 475.0,
+      'min_temp': 32.0,
+      'supported_features': <ClimateEntityFeature: 1>,
+      'temperature': 33.0,
+    }),
+    'context': <ANY>,
+    'entity_id': 'climate.cyberq_3456_pit_probe',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'heat',
+  })
+# ---

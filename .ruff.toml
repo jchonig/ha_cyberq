@@ -35,3 +35,12 @@ keep-runtime-typing = true
 
 [lint.mccabe]
 max-complexity = 25
+
+[lint.per-file-ignores]
+"tests/**" = [
+    "CPY001",  # the MIT notice is on the integration's modules
+    "S101",    # assert is how pytest checks
+    "PLR2004", # magic values are the expected readings
+    "SLF001",  # tests reach into private state
+    "INP001",  # tests is a package only for relative imports
+]

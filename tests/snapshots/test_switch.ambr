@@ -1,0 +1,142 @@
+# serializer version: 1
+# name: test_entities[switch.cyberq_3456_key_beeps-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'switch.cyberq_3456_key_beeps',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:keyboard',
+    'original_name': 'Key beeps',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'key_beeps',
+    'unique_id': 'CyberQ 3456_Key Beeps',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[switch.cyberq_3456_key_beeps-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Key beeps',
+      'icon': 'mdi:keyboard',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.cyberq_3456_key_beeps',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[switch.cyberq_3456_lcd_menu_scrolling-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'switch.cyberq_3456_lcd_menu_scrolling',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:script-text',
+    'original_name': 'LCD menu scrolling',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'menu_scrolling',
+    'unique_id': 'CyberQ 3456_Menu Scrolling',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[switch.cyberq_3456_lcd_menu_scrolling-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 LCD menu scrolling',
+      'icon': 'mdi:script-text',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.cyberq_3456_lcd_menu_scrolling',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_entities[switch.cyberq_3456_open_detect-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'switch',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'switch.cyberq_3456_open_detect',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:valve-open',
+    'original_name': 'Open detect',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'opendetect',
+    'unique_id': 'CyberQ 3456_Open Detect',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[switch.cyberq_3456_open_detect-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Open detect',
+      'icon': 'mdi:valve-open',
+    }),
+    'context': <ANY>,
+    'entity_id': 'switch.cyberq_3456_open_detect',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---

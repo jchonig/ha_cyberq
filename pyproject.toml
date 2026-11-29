@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["custom_components.cyberq"]
+
+[tool.coverage.report]
+show_missing = true
+# The command-line tool in cyberq.py is for live testing against a device.
+exclude_also = ['if __name__ == "__main__":']

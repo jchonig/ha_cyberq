@@ -1,0 +1,344 @@
+# serializer version: 1
+# name: test_entities[number.cyberq_3456_alarm_deviation-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 100,
+      'min': 10,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_alarm_deviation',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-alert',
+    'original_name': 'Alarm deviation',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'alarmdev',
+    'unique_id': 'CyberQ 3456_alarmdev',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_entities[number.cyberq_3456_alarm_deviation-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Alarm deviation',
+      'icon': 'mdi:thermometer-alert',
+      'max': 100,
+      'min': 10,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+      'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_alarm_deviation',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '27.0',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_fan_cycle_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 30,
+      'min': 1,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_fan_cycle_time',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:fan-clock',
+    'original_name': 'Fan cycle time',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_cyctime',
+    'unique_id': 'CyberQ 3456_cook_cyctime',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_entities[number.cyberq_3456_fan_cycle_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Fan cycle time',
+      'icon': 'mdi:fan-clock',
+      'max': 30,
+      'min': 1,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+      'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_fan_cycle_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '6',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_lcd_backlight-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 100,
+      'min': 0,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_lcd_backlight',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:brightness-5',
+    'original_name': 'LCD backlight',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'lcd_backlight',
+    'unique_id': 'CyberQ 3456_lcd_backlight',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_lcd_backlight-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 LCD backlight',
+      'icon': 'mdi:brightness-5',
+      'max': 100,
+      'min': 0,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+      'unit_of_measurement': '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_lcd_backlight',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '50',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_lcd_contrast-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 100,
+      'min': 0,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_lcd_contrast',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:brightness-6',
+    'original_name': 'LCD contrast',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'lcd_contrast',
+    'unique_id': 'CyberQ 3456_lcd_contrast',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_lcd_contrast-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 LCD contrast',
+      'icon': 'mdi:brightness-6',
+      'max': 100,
+      'min': 0,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+      'unit_of_measurement': '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_lcd_contrast',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '40',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_proportional_band-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 100,
+      'min': 5,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_proportional_band',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-lines',
+    'original_name': 'Proportional band',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_propband',
+    'unique_id': 'CyberQ 3456_cook_propband',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_entities[number.cyberq_3456_proportional_band-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Proportional band',
+      'icon': 'mdi:thermometer-lines',
+      'max': 100,
+      'min': 5,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 1,
+      'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_proportional_band',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '30.0',
+  })
+# ---
+# name: test_entities[number.cyberq_3456_timer_hold_temperature-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 475,
+      'min': 32,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 0.1,
+    }),
+    'config_entry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'number',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'number.cyberq_3456_timer_hold_temperature',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <NumberDeviceClass.TEMPERATURE: 'temperature'>,
+    'original_icon': 'mdi:thermometer',
+    'original_name': 'Timer hold temperature',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_hold',
+    'unique_id': 'CyberQ 3456_cook_hold',
+    'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+  })
+# ---
+# name: test_entities[number.cyberq_3456_timer_hold_temperature-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'temperature',
+      'friendly_name': 'CyberQ 3456 Timer hold temperature',
+      'icon': 'mdi:thermometer',
+      'max': 475,
+      'min': 32,
+      'mode': <NumberMode.AUTO: 'auto'>,
+      'step': 0.1,
+      'unit_of_measurement': <UnitOfTemperature.FAHRENHEIT: '°F'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'number.cyberq_3456_timer_hold_temperature',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '200.0',
+  })
+# ---

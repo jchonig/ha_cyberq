@@ -1,0 +1,14 @@
+-r requirements.txt
+# Pins homeassistant==2024.12.0, the minimum version in hacs.json, and
+# brings pytest, pytest-asyncio, pytest-cov and syrupy.
+pytest-homeassistant-custom-component==0.13.190
+# From manifest.json; the test harness doesn't install integration
+# requirements.
+xmltodict>=0.13.0
+# The integration depends on frontend, which needs the frontend package.
+# This is the version Home Assistant 2024.12.0 requires.
+home-assistant-frontend==20241127.4
+# aiodns 3.2.0 (pinned by Home Assistant 2024.12) accepts any pycares 4+;
+# pycares 5 leaves a shutdown thread running that the test harness
+# reports as a leak.
+pycares==4.5.0

@@ -18,7 +18,8 @@ Pull requests are the best way to propose changes to the codebase.
 1. Fork the repo and create your branch from `main`.
 2. If you've changed something, update the documentation.
 3. Make sure your code lints (using `scripts/lint`).
-4. Test you contribution.
+4. Make sure the tests pass (using `scripts/test`), and add tests for what
+   you changed.
 5. Issue that pull request!
 
 ## Any contributions you make will be under the MIT Software License
@@ -60,6 +61,49 @@ if you use Visual Studio Code. With this container you will have a stand alone
 Home Assistant instance running and already configured with the included
 [`configuration.yaml`](./config/configuration.yaml)
 file.
+
+## Running the tests
+
+The tests in `tests/` run against Home Assistant 2024.12.0, the minimum
+version in `hacs.json`, using
+[pytest-homeassistant-custom-component][phcc]. They don't need a CyberQ:
+`tests/fixtures/` holds pages captured from a real device, and
+`tests/conftest.py` serves them in place of the device and applies the
+values the integration posts. CI runs them on every push. To run them
+locally in a Docker container:
+
+```sh
+scripts/test
+```
+
+Arguments are passed to pytest. After changing what entities report,
+regenerate the snapshots in `tests/snapshots/` and review the diff:
+
+```sh
+scripts/test --snapshot-update
+```
+
+A test marked `xfail(strict=True)` describes a known bug. Fixing the bug
+makes it pass unexpectedly, which fails the run, so remove the marker in
+the same change.
+
+### Capturing fixtures
+
+To add a model or firmware version, save its pages into a new directory
+under `tests/fixtures/`:
+
+```sh
+for p in status.xml config.xml wifi.htm index.htm control.htm system.htm; do
+  curl -sS -o "$p" "http://CYBERQ_IP/$p"
+done
+```
+
+Before committing them, replace the WiFi SSID and key, any email
+settings and passwords, the static IP settings and the MAC address with
+placeholders. Keep the CRLF line endings: the parsers split on them, and
+`.gitattributes` stops Git from converting them.
+
+[phcc]: https://github.com/MatthewFlamm/pytest-homeassistant-custom-component
 
 ## Home Assistant compatibility checks
 
