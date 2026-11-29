@@ -70,8 +70,8 @@ version in `hacs.json`, using
 `tests/fixtures/` holds pages captured from a CyberQ WiFi and a CyberQ
 Cloud, and
 `tests/conftest.py` serves them in place of the device and applies the
-values the integration posts. CI runs them on every push. To run them
-locally in a Docker container:
+values the integration posts. CI runs them on every push, and the run
+fails below 95% coverage. To run them locally in a Docker container:
 
 ```sh
 scripts/test

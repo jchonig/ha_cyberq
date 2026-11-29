@@ -8,5 +8,7 @@ source = ["custom_components.cyberq"]
 
 [tool.coverage.report]
 show_missing = true
+# The quality scale's test-coverage rule asks for more than 95%.
+fail_under = 95
 # The command-line tool in cyberq.py is for live testing against a device.
 exclude_also = ['if __name__ == "__main__":']
