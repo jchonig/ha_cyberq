@@ -291,6 +291,29 @@ class CyberqSensorTemperature(CyberqSensor):
         return int(value)
 
 
+class CyberqSensorTemperatureDifference(CyberqSensorTemperature):
+    """
+    Description of a CyberQ temperature difference.
+
+    Read in tenths and written in whole degrees F, like a temperature,
+    but with its own bounds.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        *,
+        min_value: float,
+        max_value: float,
+        alias: str | None = None,
+        page: Page | None = None,
+    ) -> None:
+        """Init a CyberQ temperature difference."""
+        super().__init__(name=name, alias=alias, page=page)
+        self.min_value = min_value
+        self.max_value = max_value
+
+
 _STATUS_VALUES: Final = [
     "ok",
     "high",
@@ -306,7 +329,7 @@ CYBERQ_SENSORS: Final = {
     "ALARM_BEEPS": CyberqSensorList(
         "ALARM_BEEPS", page=Page.SYSTEM, values=["0", "1", "2", "3", "4", "5"]
     ),
-    "ALARMDEV": CyberqSensorNumber(
+    "ALARMDEV": CyberqSensorTemperatureDifference(
         "ALARMDEV",
         page=Page.CONTROL,
         min_value=CYBERQ_ALARMDEV_MIN,
@@ -320,7 +343,7 @@ CYBERQ_SENSORS: Final = {
         max_value=CYBERQ_CYCLETIME_MAX,
     ),
     "COOK_NAME": CyberqSensorString("COOK_NAME", page=Page.INDEX),
-    "COOK_PROPBAND": CyberqSensorNumber(
+    "COOK_PROPBAND": CyberqSensorTemperatureDifference(
         "COOK_PROPBAND",
         alias="PROPBAND",
         page=Page.INDEX,

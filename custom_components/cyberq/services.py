@@ -80,9 +80,9 @@ def _coordinator(hass: HomeAssistant, device_id: str) -> CyberqDataUpdateCoordin
     )
 
 
-async def _async_reset_cook(call: ServiceCall) -> None:
+async def _async_reset_cook(hass: HomeAssistant, call: ServiceCall) -> None:
     """Reset the cook and probe names and turn off the ramp."""
-    coordinator = _coordinator(call.hass, call.data[ATTR_DEVICE_ID])
+    coordinator = _coordinator(hass, call.data[ATTR_DEVICE_ID])
     try:
         await coordinator.cyberq.async_set_many(RESET_COOK_VALUES)
     except (TimeoutError, aiohttp.ClientError) as error:
@@ -96,6 +96,11 @@ async def _async_reset_cook(call: ServiceCall) -> None:
 
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the integration's service actions."""
+
+    # ServiceCall only has a hass attribute from Home Assistant 2025.1.
+    async def async_reset_cook(call: ServiceCall) -> None:
+        await _async_reset_cook(hass, call)
+
     hass.services.async_register(
-        DOMAIN, SERVICE_RESET_COOK, _async_reset_cook, schema=RESET_COOK_SCHEMA
+        DOMAIN, SERVICE_RESET_COOK, async_reset_cook, schema=RESET_COOK_SCHEMA
     )
