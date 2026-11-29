@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -44,9 +44,9 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the demo number platform."""
+    """Set up the CyberQ select entities."""
     coordinator = entry.runtime_data
     async_add_entities(
         [
@@ -90,7 +90,7 @@ async def async_setup_entry(
 
 
 class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity):
-    """Representation of a Cyberq temperature probe as a thermostat ."""
+    """A CyberQ setting with a list of choices."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False

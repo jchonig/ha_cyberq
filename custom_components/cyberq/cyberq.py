@@ -40,6 +40,7 @@ import xmltodict
 
 _LOGGER = logging.getLogger(__name__)
 
+HTTP_PORT: Final = 80
 CYBERQ_TEMPERATURE_MIN: Final = 32
 CYBERQ_TEMPERATURE_MAX: Final = 475
 CYBERQ_PROPBAND_MIN: Final = 5
@@ -416,12 +417,6 @@ CYBERQ_SENSORS: Final = {
 class CyberqSensors:
     """Sensor data."""
 
-    _NAME_RE = re.compile(r"(COOK|FOOD[123])_NAME$")
-    _TEMP_RE = re.compile(r"(COOK|FOOD[123])_(SET|TEMP)$")
-    _STATUS_RE = re.compile(r"(COOK|FOOD[123]|TIMER)_STATUS$")
-    _STATUS = ("OK", "HIGH", "LOW", "DONE", "ERROR", "HOLD", "ALARM", "SHUTDOWN")
-    _TIMER_RE = re.compile(r"^(?P<hours>\d{2}):(?P<minutes>\d{2}):(?P<seconds>\d{2})$")
-
     def __init__(self) -> None:
         """Init sensors."""
         self._sensors: dict[str, Any] = {}
@@ -443,9 +438,8 @@ class CyberqSensors:
 
         return self._sensors == other._sensors
 
-    def __hash__(self) -> int:
-        """Hash."""
-        return hash(self._sensors)
+    # Mutable and compared by value, so not hashable.
+    __hash__ = None  # type: ignore[assignment]
 
     def __getattr__(self, key: str) -> Any:
         """Retrieve a sensor value."""
@@ -500,18 +494,16 @@ class CyberqDevice:
         r"FW Version</th>\s*<td[^>]*>\s*(?P<sw_version>[0-9.]+),"
         r"\s*(?P<hw_version>[0-9.]+)\s*<"
     )
-    _NAME_RE = re.compile(r"^[\w ]+$")
 
     mac: str = ""
     serial_number: str = ""
     sw_version: str = ""
     hw_version: str = ""
     manufacturer: str = "BBQ Guru"
-    _sensors: CyberqSensors = CyberqSensors()
     cyberq_cloud: bool = False
 
     def __init__(
-        self, host: str, session: aiohttp.ClientSession, port: int = 80
+        self, host: str, session: aiohttp.ClientSession, port: int = HTTP_PORT
     ) -> None:
         """Init the CyberQ."""
         self._session = session
@@ -519,6 +511,7 @@ class CyberqDevice:
         self.port = port
         self._base_url = f"http://{host}:{port}"
         self._last_config: dt.datetime | None = None
+        self._sensors = CyberqSensors()
 
         self._index_url = urllib.parse.urljoin(self._base_url, "index.htm")
         self._status_url = urllib.parse.urljoin(self._base_url, "status.xml")
@@ -663,7 +656,7 @@ class CyberqDevice:
             # The alias is the name the device's form uses; status.xml
             # uses the other one.
             _key = sensor.alias if sensor.alias is not None else key
-            _LOGGER.warning("Cyberq.async_set(%s, %s)", _key, _value)
+            _LOGGER.debug("Cyberq.async_set(%s, %s)", _key, _value)
             pages.setdefault(sensor.page, {})[_key] = _value
 
         for page, data in pages.items():
@@ -696,21 +689,16 @@ class CyberqDevice:
 
         return self._sensors
 
-    def _valid_name(self, name: str) -> bool:
-        match = self._NAME_RE.match(name)
-        return match is not None
-
-    def _valid_temp(self, temp: str) -> bool:
-        try:
-            itemp = float(temp)
-        except ValueError:
-            return False
-        return CYBERQ_TEMPERATURE_MIN <= itemp <= CYBERQ_TEMPERATURE_MAX
-
     @property
     def sensors(self) -> CyberqSensors:
         """Return the sensors."""
         return self._sensors
+
+    @property
+    def url(self) -> str:
+        """Return the device's web page, with the port if it isn't the default."""
+        port = "" if self.port == HTTP_PORT else f":{self.port}"
+        return f"http://{self.host}{port}/"
 
     @property
     def model(self) -> str:

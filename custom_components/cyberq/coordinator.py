@@ -53,15 +53,14 @@ class CyberqDataUpdateCoordinator(DataUpdateCoordinator[CyberqSensors]):
             update_interval=UPDATE_INTERVAL,
             always_update=False,
         )
-        self._device = cyberq
         self.cyberq = cyberq
 
     async def _async_update_data(self) -> CyberqSensors:
         """Update data via library."""
         try:
             async with timeout(20):
-                data = await self._device.async_update()
-                _LOGGER.debug(str(data))
+                data = await self.cyberq.async_update()
+                _LOGGER.debug("%s", data)
         except (
             TimeoutError,
             ExpatError,

@@ -162,6 +162,28 @@ def test_sensors_copy_and_compare() -> None:
     assert set(sensors.sensors) == {"COOK_SET", "COOK_NAME"}
 
 
+def test_sensors_unhashable() -> None:
+    """Sensors compare by value, so they aren't hashable."""
+    with pytest.raises(TypeError):
+        hash(CyberqSensors())
+
+
+async def test_devices_have_own_sensors(hass: HomeAssistant) -> None:
+    """Each device starts with its own, empty sensors."""
+    session = async_get_clientsession(hass)
+    first = CyberqDevice(HOST, session)
+    second = CyberqDevice(HOST, session)
+    first.sensors.accept("COOK_NAME", "Pit")
+    assert not hasattr(second.sensors, "COOK_NAME")
+
+
+async def test_url(hass: HomeAssistant) -> None:
+    """The device URL has the port only when it isn't 80."""
+    session = async_get_clientsession(hass)
+    assert CyberqDevice(HOST, session).url == f"http://{HOST}/"
+    assert CyberqDevice(HOST, session, port=8080).url == f"http://{HOST}:8080/"
+
+
 async def test_wifi_update(hass: HomeAssistant, mock_cyberq_wifi: FakeCyberq) -> None:
     """A CyberQ WiFi is read from config.xml and status.xml."""
     cyberq = CyberqDevice(HOST, async_get_clientsession(hass))

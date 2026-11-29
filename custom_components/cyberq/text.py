@@ -33,7 +33,7 @@ from homeassistant.components.text import ENTITY_ID_FORMAT, TextEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -44,9 +44,9 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the demo text platform."""
+    """Set up the CyberQ text entities."""
     coordinator = entry.runtime_data
     async_add_entities(
         [
@@ -88,7 +88,7 @@ async def async_setup_entry(
 
 
 class Cyberqtext(CoordinatorEntity[CyberqDataUpdateCoordinator], TextEntity):
-    """Representation of a Cyberq temperature probe as a thermostat ."""
+    """A CyberQ probe name."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -99,7 +99,7 @@ class Cyberqtext(CoordinatorEntity[CyberqDataUpdateCoordinator], TextEntity):
         cyberq_name_key: str,
         prefix: str | None = None,
         icon: str = "mdi:thermometer",
-        pattern: str = r"^\w[\w +]+$",
+        pattern: str = r"^\w[\w +]*$",
         min_length: int = 1,
         max_length: int = 20,
         translation_key: str | None = None,
@@ -130,14 +130,14 @@ class Cyberqtext(CoordinatorEntity[CyberqDataUpdateCoordinator], TextEntity):
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator.."""
+        """Handle updated data from the coordinator."""
         self._attr_native_value = getattr(
             self.coordinator.data, self._cyberq_name_key
         ).value
         self.async_write_ha_state()
 
     async def async_set_value(self, value: str) -> None:
-        """Set new target temperature."""
+        """Set the probe name."""
         await self.coordinator.cyberq.async_set(self._cyberq_name_key, value)
         await self.coordinator.async_request_refresh()
         self.async_write_ha_state()

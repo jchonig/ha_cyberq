@@ -64,7 +64,7 @@ file.
 
 ## Running the tests
 
-The tests in `tests/` run against Home Assistant 2024.12.0, the minimum
+The tests in `tests/` run against Home Assistant 2025.3.0, the minimum
 version in `hacs.json`, using
 [pytest-homeassistant-custom-component][phcc]. They don't need a CyberQ:
 `tests/fixtures/` holds pages captured from a CyberQ WiFi and a CyberQ

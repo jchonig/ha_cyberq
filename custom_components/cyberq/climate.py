@@ -39,7 +39,7 @@ from homeassistant.components.climate import (
 from homeassistant.const import PRECISION_TENTHS, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -52,9 +52,9 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the demo climate platform."""
+    """Set up the CyberQ probe thermostats."""
     coordinator = entry.runtime_data
     async_add_entities(
         [
@@ -100,7 +100,7 @@ async def async_setup_entry(
 
 
 class CyberqClimate(CoordinatorEntity[CyberqDataUpdateCoordinator], ClimateEntity):
-    """Representation of a Cyberq temperature probe as a thermostat ."""
+    """A CyberQ temperature probe as a thermostat."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False

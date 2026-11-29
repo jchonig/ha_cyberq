@@ -40,7 +40,7 @@ from homeassistant.components.sensor import (
 from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -124,7 +124,7 @@ SENSOR_TYPES: tuple[CyberqSensorEntityDescription, ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add Cyberq entities from a config_entry."""
     coordinator = entry.runtime_data
@@ -145,7 +145,7 @@ def _exists(description: CyberqSensorEntityDescription, data: CyberqSensors) -> 
 
 
 class CyberqSensor(CoordinatorEntity[CyberqDataUpdateCoordinator], SensorEntity):
-    """Define an Cyberq sensor."""
+    """A CyberQ sensor."""
 
     _attr_has_entity_name = True
     entity_description: CyberqSensorEntityDescription

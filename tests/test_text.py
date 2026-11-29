@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from homeassistant.components.text import (
+    ATTR_PATTERN,
     ATTR_VALUE,
     SERVICE_SET_VALUE,
 )
@@ -55,3 +58,13 @@ async def test_set_value(
 
     assert mock_cyberq_wifi.posts == [("index.htm", {"FOOD1_NAME": "Ribs"})]
     assert hass.states.get(probe1).state == "Ribs"
+
+
+async def test_pattern(hass: HomeAssistant, init_integration: MockConfigEntry) -> None:
+    """The pattern accepts names as short as the minimum length."""
+    state = hass.states.get(entity_id(hass, "text", "probe1_name"))
+    pattern = state.attributes[ATTR_PATTERN]
+    assert state.attributes["min"] == 1
+    assert re.fullmatch(pattern, "A")
+    assert re.fullmatch(pattern, "Pork Butt+1")
+    assert not re.fullmatch(pattern, " A")

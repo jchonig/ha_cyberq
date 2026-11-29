@@ -32,7 +32,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -43,7 +43,7 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add Cyberq entities from a config_entry."""
     coordinator = entry.runtime_data
@@ -81,7 +81,7 @@ async def async_setup_entry(
 
 
 class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity):
-    """Define an Cyberq binary sensor."""
+    """A CyberQ on/off setting."""
 
     _attr_has_entity_name = True
 
