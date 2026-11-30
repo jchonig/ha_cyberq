@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+
+<head>
+<link rel="stylesheet" type="text/css" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style type="text/css">
+body {background:none; margin:0 auto;} 
+input {width:200px; font-size:35px;} 
+table, th, td {border:none; text-align:center;}
+.rbtContainer {
+	margin:0 auto;
+	max-width: 680px;
+	text-align:center !important;
+}
+.rbtBtn {max-width:100Cookimportant;}
+</style>
+ <title>Reboot Temperature Controller?</title>
+</head>
+
+<body>
+<div class="rbtContainer">
+<A href="index.htm"><img src="logo.png" alt="BBQ GURU Logo" style="padding:5px; float:none !important;"/></A>
+<H2>Reboot Device</H2>
+<p>Are you sure you want to reboot this device?</p>
+<table border=0 style="margin:0 auto; text-align:center;"><TR>
+	<TD><form action="booting.htm"  method="post"><input type="hidden" name="RESET_CPU" value="1" ><input type="submit" name="Yes" value="Yes" class="divButton" class="rbtBtn" style="margin:0 auto; text-align:center;"></form></TD>
+	<TD><form action="index.htm" method="post"><input type="submit" name="No" value="No" class="divButton" class="rbtBtn" style="margin:0 auto; text-align:center;"></form></TD></TR></table>
+</div>
+</body>
+</html>

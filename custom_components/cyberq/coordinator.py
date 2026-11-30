@@ -30,12 +30,26 @@ from datetime import datetime
 from xml.parsers.expat import ExpatError
 
 import aiohttp
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, UNAVAILABLE_AFTER, UPDATE_INTERVAL
+from .const import (
+    ATTR_SECONDS,
+    ATTR_STAGE,
+    DOMAIN,
+    EVENT_REBOOT,
+    REBOOT_GRACE,
+    STAGE_BACK,
+    STAGE_NOT_SEEN,
+    STAGE_REQUESTED,
+    UNAVAILABLE_AFTER,
+    UPDATE_INTERVAL,
+)
 from .cyberq import CyberqDevice, CyberqSensors
 
 _LOGGER = logging.getLogger(__name__)
@@ -46,17 +60,83 @@ class CyberqDataUpdateCoordinator(DataUpdateCoordinator[CyberqSensors]):
 
     device_info: DeviceInfo
 
-    def __init__(self, hass: HomeAssistant, cyberq: CyberqDevice) -> None:
+    config_entry: ConfigEntry
+
+    def __init__(
+        self, hass: HomeAssistant, config_entry: ConfigEntry, cyberq: CyberqDevice
+    ) -> None:
         """Initialize."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=DOMAIN,
             update_interval=UPDATE_INTERVAL,
             always_update=False,
         )
         self.cyberq = cyberq
         self._last_success: datetime | None = None
+        # Set while a requested reboot is in progress.
+        self._reboot_started: datetime | None = None
+        self._rebooting_until: datetime | None = None
+        self._reboot_seen_down = False
+
+    @property
+    def rebooting(self) -> bool:
+        """Return whether a requested reboot hasn't finished yet."""
+        return self._reboot_started is not None
+
+    async def async_reboot(self) -> None:
+        """
+        Reboot the device, keeping the last data until it's back.
+
+        A request while a reboot is in progress does nothing.
+        """
+        if self.rebooting:
+            return
+        await self.cyberq.async_reboot()
+        now = dt_util.utcnow()
+        self._reboot_started = now
+        self._rebooting_until = now + REBOOT_GRACE
+        self._reboot_seen_down = False
+        self._fire_reboot_event(STAGE_REQUESTED)
+
+    def _fire_reboot_event(self, stage: str, **data: int) -> None:
+        # Each config entry has one device.
+        devices = dr.async_entries_for_config_entry(
+            dr.async_get(self.hass), self.config_entry.entry_id
+        )
+        self.hass.bus.async_fire(
+            EVENT_REBOOT,
+            {
+                ATTR_DEVICE_ID: devices[0].id if devices else None,
+                ATTR_STAGE: stage,
+                **data,
+            },
+        )
+
+    def _reboot_poll(self, *, answered: bool) -> None:
+        """
+        Track a requested reboot.
+
+        The device keeps answering for a few seconds after the request,
+        so it's back once it answers after having stopped.
+        """
+        if self._reboot_started is None:
+            return
+        now = dt_util.utcnow()
+        if not answered:
+            self._reboot_seen_down = True
+            return
+        if self._reboot_seen_down:
+            seconds = round((now - self._reboot_started).total_seconds())
+            self._fire_reboot_event(STAGE_BACK, **{ATTR_SECONDS: seconds})
+        elif self._rebooting_until is not None and now >= self._rebooting_until:
+            self._fire_reboot_event(STAGE_NOT_SEEN)
+        else:
+            return
+        self._reboot_started = None
+        self._rebooting_until = None
 
     async def _async_update_data(self) -> CyberqSensors:
         """Update data via library."""
@@ -70,14 +150,22 @@ class CyberqDataUpdateCoordinator(DataUpdateCoordinator[CyberqSensors]):
             ConnectionError,
             aiohttp.ClientError,
         ) as error:
-            if (
-                self.data is not None
-                and self._last_success is not None
-                and dt_util.utcnow() - self._last_success < UNAVAILABLE_AFTER
-            ):
-                # Keep the last data through a short outage.
+            self._reboot_poll(answered=False)
+            if self.data is not None and self._in_grace():
+                # Keep the last data through a short outage or a reboot.
                 _LOGGER.debug("Poll failed, keeping the last data: %r", error)
                 return self.data
             raise UpdateFailed(error) from error
         self._last_success = dt_util.utcnow()
+        self._reboot_poll(answered=True)
         return data
+
+    def _in_grace(self) -> bool:
+        """Return whether a failed poll should keep the last data."""
+        now = dt_util.utcnow()
+        if self._rebooting_until is not None and now < self._rebooting_until:
+            return True
+        return (
+            self._last_success is not None
+            and now - self._last_success < UNAVAILABLE_AFTER
+        )

@@ -22,8 +22,8 @@ controllers as well as replace the need for the BBQ Guru Cloud.
 
 Only the following devices are supported by this integration.
 
-- CyberQ WiFi firmware version 4.08
-- CyberQ Cloud firmware version 1.7
+- CyberQ WiFi firmware version 1.7
+- CyberQ Cloud firmware version 4.08
 
 **This integration will set up the following platforms.**
 
@@ -31,6 +31,7 @@ Only the following devices are supported by this integration.
 | Platform        | CyberQ sensors supported                                                                                 |
 |-----------------|----------------------------------------------------------------------------------------------------------|
 | `binary_sensor` | `FAN_SHORTED`                                                                                            |
+| `button`        | Reboot                                                                                                   |
 | `climate`       | `COOK_TEMP`, `COOK_SET`, `FOOD1_TEMP`, `FOOD1_SET`, `FOOD2_TEMP`, `FOOD2_SET`, `FOOD3_TEMP`, `FOOD3_SET` |
 | `number`        | `COOK_PROPBAND`, `COOK_CYCTIME`, `ALARMDEV`, `LCD_BACKLIGHT`, `LCD_CONTRAST`, `COOKHOLD`                 |
 | `select`        | `COOK_RAMP`, `DEG_UNITS`, `ALARM_BEEPS`, `TIMEOUT_ACTION`                                                |
@@ -113,6 +114,24 @@ data:
 
 The CyberQ handles one request at a time, so the action sends all
 the names in one request and the ramp probe in a second one.
+
+## Reboot
+
+Each CyberQ has a **Reboot** button, in its device's configuration
+entities, that reboots the device as its own web page's
+_Reboot Device_ button does. The CyberQ WiFi takes about 35 seconds to
+come back and the CyberQ Cloud about 90; its entities keep their last
+values meanwhile, for up to 3 minutes. Pressing it again while the
+device is rebooting does nothing.
+
+The device's activity log shows when the reboot was requested and when
+the device was back online, with how long it took. If the device keeps
+answering for 3 minutes, the log says so instead, since it probably
+didn't reboot.
+
+Automations can use the `cyberq_reboot` event, whose `stage` is
+`requested`, `back` (with `seconds`) or `not_seen`, and whose
+`device_id` is the CyberQ's.
 
 ## Notifications
 
