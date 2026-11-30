@@ -4,7 +4,7 @@
 pytest-homeassistant-custom-component==0.13.221
 # From manifest.json; the test harness doesn't install integration
 # requirements.
-xmltodict>=0.13.0
+xmltodict>=1.0.4
 # The integration depends on frontend, which needs the frontend package.
 # This is the version Home Assistant 2025.3.0 requires.
 home-assistant-frontend==20250305.0
