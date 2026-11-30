@@ -26,14 +26,16 @@ SOFTWARE.
 
 import logging
 from asyncio import timeout
+from datetime import datetime
 from xml.parsers.expat import ExpatError
 
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, UPDATE_INTERVAL
+from .const import DOMAIN, UNAVAILABLE_AFTER, UPDATE_INTERVAL
 from .cyberq import CyberqDevice, CyberqSensors
 
 _LOGGER = logging.getLogger(__name__)
@@ -54,6 +56,7 @@ class CyberqDataUpdateCoordinator(DataUpdateCoordinator[CyberqSensors]):
             always_update=False,
         )
         self.cyberq = cyberq
+        self._last_success: datetime | None = None
 
     async def _async_update_data(self) -> CyberqSensors:
         """Update data via library."""
@@ -67,5 +70,14 @@ class CyberqDataUpdateCoordinator(DataUpdateCoordinator[CyberqSensors]):
             ConnectionError,
             aiohttp.ClientError,
         ) as error:
+            if (
+                self.data is not None
+                and self._last_success is not None
+                and dt_util.utcnow() - self._last_success < UNAVAILABLE_AFTER
+            ):
+                # Keep the last data through a short outage.
+                _LOGGER.debug("Poll failed, keeping the last data: %r", error)
+                return self.data
             raise UpdateFailed(error) from error
+        self._last_success = dt_util.utcnow()
         return data

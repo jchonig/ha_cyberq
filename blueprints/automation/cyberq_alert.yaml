@@ -1,7 +1,7 @@
 blueprint:
   name: CyberQ Alerts
   domain: automation
-  source_url: https://github.com/jchonig/ha_cyberq/blob/main/blueprints/automation/cyberq.yaml
+  source_url: https://raw.githubusercontent.com/jchonig/ha_cyberq/refs/heads/main/blueprints/automation/cyberq_alert.yaml
   author: "Jeffrey Honig <jchonig@github.com>"
   description: |
     # CyberQ Notifications
@@ -16,6 +16,7 @@ blueprint:
 
     ## Notes
     When one of the selected entities enters one of the target states, a notification will be sent to your device.
+    Coming back from unavailable or unknown, for example after a restart, doesn't send one.
 
     Multiple automations are using this blueprint are valid if are saved with different names.
     Multiple automations will allow Different mobile devices to be notified about different states.
@@ -98,6 +99,10 @@ trigger:
   - platform: state
     entity_id: !input cyberq_entities
     to: !input cyberq_states
+    # Not when the entity comes back after an outage or a restart.
+    not_from:
+      - unavailable
+      - unknown
 
 action:
   - alias: "Send Notification"

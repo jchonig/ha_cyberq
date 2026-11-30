@@ -89,6 +89,11 @@ The internal webserver of the CyberQ devices fetches data every 1
 second, however HomeAssistant has a lower limit on the update
 interval of 1 second.
 
+If the device stops answering, its entities keep their last values
+for up to a minute before they become unavailable. The CyberQ Cloud
+sometimes doesn't answer for a few seconds, and this keeps those gaps
+from making every entity unavailable.
+
 ## Actions
 
 `cyberq.reset_cook` sets the cook and probe names back to Cook,
@@ -112,7 +117,8 @@ the names in one request and the ramp probe in a second one.
 ## Notifications
 
 Install the following blueprint to configure notifications from the
-CyberQ
+CyberQ. It doesn't notify when an entity comes back from unavailable
+or unknown, for example after a restart.
 
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fjchonig%2Fha_cyberq%2Frefs%2Fheads%2Fmain%2Fblueprints%2Fautomation%2Fcyberq_alert.yaml)
 
