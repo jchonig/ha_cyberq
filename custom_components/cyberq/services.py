@@ -39,6 +39,8 @@ from homeassistant.helpers import device_registry as dr
 from .const import DOMAIN
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from homeassistant.core import HomeAssistant, ServiceCall
 
     from .coordinator import CyberqDataUpdateCoordinator
@@ -58,11 +60,25 @@ RESET_COOK_VALUES: Final = {
 RESET_COOK_SCHEMA: Final = vol.Schema({vol.Required(ATTR_DEVICE_ID): cv.string})
 
 
+def _config_entry_ids(device: dr.DeviceEntry) -> Iterable[str]:
+    """
+    Return the IDs of the config entries a device belongs to.
+
+    Newer Home Assistant releases give a device a single config_entry_id
+    and deprecate config_entries, which stops working in 2027.10. The
+    minimum version only has config_entries.
+    """
+    entry_id = getattr(device, "config_entry_id", None)
+    if entry_id is not None:
+        return (entry_id,)
+    return device.config_entries
+
+
 def _coordinator(hass: HomeAssistant, device_id: str) -> CyberqDataUpdateCoordinator:
     """Return the coordinator of a loaded CyberQ device."""
     device = dr.async_get(hass).async_get(device_id)
     if device is not None:
-        for entry_id in device.config_entries:
+        for entry_id in _config_entry_ids(device):
             entry = hass.config_entries.async_get_entry(entry_id)
             if entry is None or entry.domain != DOMAIN:
                 continue

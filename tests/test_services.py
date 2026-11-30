@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import aiohttp
 import pytest
 from homeassistant.const import ATTR_DEVICE_ID
@@ -11,7 +13,7 @@ from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.cyberq.const import DOMAIN
-from custom_components.cyberq.services import SERVICE_RESET_COOK
+from custom_components.cyberq.services import SERVICE_RESET_COOK, _config_entry_ids
 
 from .conftest import WIFI_SERIAL, FakeCyberq
 
@@ -115,3 +117,9 @@ async def test_reset_cook_device_not_loaded(
             DOMAIN, SERVICE_RESET_COOK, {ATTR_DEVICE_ID: device_id}, blocking=True
         )
     assert exc_info.value.translation_key == "device_not_loaded"
+
+
+def test_config_entry_ids() -> None:
+    """A device's single config_entry_id is used when it has one."""
+    assert _config_entry_ids(SimpleNamespace(config_entry_id="a")) == ("a",)
+    assert _config_entry_ids(SimpleNamespace(config_entries={"b"})) == {"b"}
