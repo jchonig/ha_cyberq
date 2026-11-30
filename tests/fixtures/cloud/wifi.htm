@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<head>
+<link rel="stylesheet" type="text/css" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>input, select {display:inline;}</style>
+<script type="text/javascript">
+var wifiModule = 0;
+var isAwaySettingsValid = 1;
+function initPage(){
+   var wifiModuleStr = "MRF24WG0MA";
+   document.getElementById("wifi_away_settings_div").style.display = "block";
+   if (wifiModuleStr.length > 0)
+      wifiModule = wifiModuleStr - 0;
+   resetForm();
+   document.getElementById("mainBody").style.display = "block";}
+
+function resetForm(){
+var dhcpVal1 = "1";
+   var dhcpVal2 = "1";
+   dhcpVal1 = dhcpVal1 - 0;
+   dhcpVal2 = dhcpVal2 - 0;
+   if (dhcpVal1 >= 2)
+      dhcpVal1 = 0;
+   if (dhcpVal2 >= 2)
+      dhcpVal2 = 0;
+   document.resetForm.MULTI_WIFI_CHOICE.value="1";
+   document.mainForm.IP.value = "192.0.2.10";
+   document.mainForm.IP2.value = "192.0.2.63";
+   document.mainForm.GW.value = "192.0.2.1";
+   document.mainForm.GW2.value = "192.0.2.1";
+   document.mainForm.NM.value = "255.255.255.0";
+   document.mainForm.NM2.value = "255.255.255.0";
+   document.mainForm.DNS.value = "192.0.2.10";
+   document.mainForm.DNS2.value = "192.0.2.1";
+   document.mainForm.DHCP2.selectedIndex = "1";   
+   document.mainForm.SSID.value = "HS-MY_CYBERQ_CDEF";
+   document.mainForm.SSID2.value = "example-ssid";
+   document.mainForm.WIFI_KEY.value = "********************";
+   document.mainForm.WIFI_KEY2.value = "********************";
+   document.mainForm.HTTP_USER.value = "";
+   document.mainForm.HTTP_PASS.value = "";
+   document.mainForm.HTTP_PORT.value = "80";
+   document.mainForm.CLOUD_ENABLED.value = "0";
+   document.mainForm.WIFI_ENC.value = "0";
+   document.mainForm.WIFI_ENC2.value = "6";
+   document.mainForm.CONNECTION_NAME_1.value = "HOT SPOT";
+   document.mainForm.CONNECTION_NAME_2.value = "INFRA HOME";}
+
+function cgiSelectAddOption(name, val, selectId){
+  var elOptNew = document.createElement('option');
+  elOptNew.text = name;
+  elOptNew.value = val;
+  var elSel = document.getElementById(selectId);
+  try {
+    elSel.add(elOptNew, null);}
+  catch(ex) {
+    elSel.add(elOptNew);}}
+
+function MyMessageBox(myMsg){
+   alert(myMsg);}
+
+function isXDigit(aChar){
+   return (isDigit(aChar) || isA2F(aChar));}
+
+function isDigit(aChar){
+   myCharCode = aChar.charCodeAt(0);
+   if((myCharCode > 47) && (myCharCode <  58))
+      return true;
+   return false;}
+
+function isA2F(aChar){
+   myCharCode = aChar.charCodeAt(0);
+   if(((myCharCode > 64) && (myCharCode <  71)) || ((myCharCode > 96) && (myCharCode < 103)))
+      return true;
+   return false;}
+
+function mainFormGet(idStr){
+   return(document.getElementById(idStr));}
+
+function submitFrom_checkKey(encIdStr, keyIdStr, alertStr){
+   var minLength, length, length2, digitsOnly;
+   var ok = 1;
+   var i;
+   var ignoredString = "********************";
+   minLength = 0;
+   length = 0;
+   length2 = 0;
+   if (mainFormGet(encIdStr).value == 0)   {
+      length = 0;
+      digitsOnly = 0;}
+   else if (mainFormGet(encIdStr).value == 1){
+      length = 10;
+      digitsOnly = 1;}
+   else if (mainFormGet(encIdStr).value == 2){
+      length = 26;
+      digitsOnly = 1;}
+   else if (mainFormGet(encIdStr).value == 9){
+      length = 26;
+      length2 = 10;
+      digitsOnly = 1;}
+   else if ((mainFormGet(encIdStr).value == 3) || (mainFormGet(encIdStr).value == 5) || (mainFormGet(encIdStr).value == 7)){
+      length = 64;
+      digitsOnly = 1;}
+   else{
+      minLength = 8;
+      digitsOnly = 0;}
+   if (length && length2){
+      if
+      ((mainFormGet(keyIdStr).value.length != length) && (mainFormGet(keyIdStr).value.length != length2))
+         ok = 0;}
+   else if (length && (mainFormGet(keyIdStr).value.length != length))
+      ok = 0;
+   else if (minLength && (mainFormGet(keyIdStr).value.length < minLength))
+      ok = 0;
+   if (digitsOnly){
+      for (i=0; i<mainFormGet(keyIdStr).value.length; i++){
+         if (!isXDigit(mainFormGet(keyIdStr).value.charAt(i)))
+            ok = 0;}}  
+   if (mainFormGet(keyIdStr).value == ignoredString)
+      ok = 1;
+   if (!ok){
+      var str;
+      if (minLength != 0)
+         str = alertStr + " encryption key must be at least" + minLength;
+      else
+         str = alertStr + " encryption key must be " + length;
+      if (length2 != 0)
+         str = str + " or " + length2;
+      if (digitsOnly)
+         str = str + " HEX characters (0..9, A..F)";
+      else
+         str = str + " characters";
+      MyMessageBox(str);}
+   return(ok);}
+
+function submitForm(){
+   ok = submitFrom_checkKey("WIFI_ENC", "WIFI_KEY", "Home");
+   if (ok && isAwaySettingsValid)
+      ok = submitFrom_checkKey("WIFI_ENC2", "WIFI_KEY2", "Away");
+   if (ok){
+      if(CheckOtherUserInputs())
+         document.mainForm.submit();}}
+
+function CheckOtherUserInputs(){
+   var valid = true;
+   var vUP = ValidateUserPass();
+   var vCI = ValidateIDs();
+   var vWifi = ValidateWifiSettings();
+   var field = document.getElementById("HTTP_PORT");
+   var port = parseInt(field.value, 10);
+   if(isNaN(port) || port < 0 || port > 65535){
+      field.style.borderColor="red";
+      valid = false;}
+   else
+      field.style.borderColor="green";
+   if((vUP && vCI && vWifi) == false)
+      { valid = false; }
+   return valid;}
+   
+function ValidateUserPass(){
+   var valid = true;
+   var field = document.getElementById("HTTP_USER");
+   var value = field.value;
+   if(ContainsIllegalChars(value)) {
+      field.style.borderColor="red";
+      valid = false;}
+   else
+      field.style.borderColor="green";
+   var field = document.getElementById("HTTP_PASS");
+   var value = field.value;
+   if(ContainsIllegalChars(value)){
+      field.style.borderColor="red";
+      valid = false;}
+   else
+      field.style.borderColor="green";
+   return valid;}
+
+function ValidateIDs(){
+   var valid = true;
+   var fields = ["SSID", "SSID2"];
+   var i = 0;
+   for(; i < fields.length; i++){
+      var field = document.getElementById(fields[i]);
+      var value = field.value;
+      if(value == "" || ContainsIllegalChars(value)){
+         field.style.borderColor="red";
+         valid = false;}
+      else
+         field.style.borderColor="green";}
+   return valid;}
+
+function ValidateWifiSettings(){
+   var valid = true;
+   var fields = ["IP", "GW", "NM", "DNS", "IP2", "GW2", "NM2", "DNS2"];
+   var field;
+   var value;
+   var vals;
+   var octet;
+   var i;
+   var j;
+   for(i = 0; i < fields.length; i++){
+      field = document.getElementById(fields[i]);
+      value = field.value;
+      vals  = value.split(".");
+      if(vals.length != 4){
+         field.style.borderColor="red";
+         valid = false;}
+      else{  
+         for(j = 0; j < vals.length; j++){
+            octet = parseInt(vals[j]);
+            if(isNaN(octet) || octet < 0 || octet > 255){
+               field.style.borderColor="red";
+               valid = false;
+			   break;}
+            else
+               field.style.borderColor="green";}}}
+   return valid;}
+
+function ContainsIllegalChars(value){
+   var illegal = false;
+   var i;
+   for(i = 0; i < value.length; i++){
+      var c = value.charAt(i);
+      if(c.charCodeAt(0) < 20 || c.charCodeAt(0) > 126){
+         illegal = true;
+         break;}}
+   return illegal;}
+
+function ToggleAdvanced(id){
+	var section = document.getElementById('Advanced'+id);
+	if (section != null)
+		section.style.display = (section.style.display == 'none') ? '' : 'none';
+	var toggle = document.getElementById('ToggleAdvanced'+id);
+	if (toggle != null){
+		var oldTexts = ['Show','+'];
+		var newTexts = ['Hide','-'];
+		for (var i = 0; i < oldTexts.length; i++){
+			var oldText = oldTexts[i];
+			var newText = newTexts[i];
+			if (toggle.textContent.indexOf(oldText) == -1){
+				var tempText = oldText;
+				oldText = newText;
+				newText = tempText;}
+			toggle.textContent = toggle.textContent.replace(oldText, newText);}}}
+
+function doScan(){
+document.mainForm.action = "scan.htm";
+document.getElementById("secret").innerHTML = "<input type=\"hidden\" name=\"WIFI_SCAN_START\" value=\"1\"><input type=\"hidden\" name=\"WIFI_WIZARD_ON\" value=\"0\">"
+document.mainForm.submit();}
+</script>
+<title>CyberQ Cloud Temperature Controller - WIFI Setup</title>
+</head>
+<body id="mainBody" style="display:none;" onload="initPage('');">
+<div id="divHeading">
+	<div class="top">
+		<table border="0">
+			<tr>
+				<td>
+					<A href="index.htm"><img src="logo.png" alt="BBQ GURU Logo"/></A>
+				</td>
+				<td valign="bottom">
+					<H1>CyberQ Cloud Temperature Controller</H1>
+					<a href="index.htm">Main Screen</A> | <a href="system.htm">System Setup</A> | <a href="control.htm">Control Setup</A> | <a href="wifi.htm">WIFI Setup</A>
+				</td>
+			</tr>
+		</table>
+	</div>
+<div class = "pageTitle">
+<form name="wizForm" method="post" action="wizard.htm" style="float:right; margin-top:5px;">
+<input type="hidden" name="WIFI_WIZARD_ON" value="1">
+<input type="submit" value="Cloud Connection Wizard" class="wizButton"></form>
+<h2>WIFI Setup</h2></div>
+</div>
+<div id="divContainer" style="padding-top:0;">
+	<form name="resetForm" action="index.htm" method="post">
+	<table width="710">
+		<tr id="resetIn">
+            <th class="resetTH" width=25%>Reset In</th>
+            <td width=75%><input id="resetSub" type="submit" class="divButton" value="Reboot Now" style="float:right; margin-right:15px;">
+            <select id="MULTI_WIFI_CHOICE" name="MULTI_WIFI_CHOICE"><option value=0>Hotspot</option><option value=1>Infra</option></select><h3>*</h3></td>
+         </tr>
+     </table>
+     <input type="hidden" name="RESET_CPU" value="1">
+     </form>
+	<form name="mainForm" method="post">
+		<div id="secret"></div>
+		<input type="hidden" name="EEAUTOFLUSH" value="0">
+		<table width="710">
+			<tr><th colspan=2><div align="center">Fixed Hotspot Settings</div></th></tr>
+			<tr>
+				 <th width=25%>Connection Name</th>
+				 <td width=75%><input type="text" id="CONNECTION_NAME_1" name="CONNECTION_NAME_1" maxlength=31></td>
+			</tr>
+			<tr>
+				 <th>Device SSID</th>
+				 <td><input type="text" id="SSID" name="SSID" maxlength=31 style="display:inline;"><h3>*</h3></td>
+			</tr>
+			<tr>
+				 <th>Device Password</th>
+				 <td><input type="password" id="WIFI_KEY" name="WIFI_KEY" maxlength=64 size=30><h3>*</h3></td>
+			</tr>
+			<tr>
+				 <th>Encryption</th>
+				 <td><select id="WIFI_ENC" name="WIFI_ENC"><option value=0>Open</option><option value=1>WEP40</option><option value=2>WEP104</option><option value=9>WEP Auto</option></select><h3>*</h3></td>
+			</tr>
+			<tr onClick="ToggleAdvanced('Hotspot')"><th class="shButton" colspan=2><div align="center" id="ToggleAdvancedHotspot">Show Advanced Hotspot Settings +</div></th></tr>
+		</table>
+		<table width="710" id="AdvancedHotspot" style="display:none;">
+			<tr>
+				<th width=25%>Static IP Address</th>
+				<td width=75%><input type="text" id="IP" name="IP" maxlength=15><br>Changing this value may result in incorrect operation.<h3>*</h3></td>
+			</tr>
+			<tr>
+				<th>Static Gateway Address</th>
+				<td><input type="text" id="GW" name="GW" maxlength=15><br>Changing this value may result in incorrect operation.<h3>*</h3></td>
+			</tr>
+			<tr>
+				<th>Static Netmask Address</th>
+				<td><input type="text" id="NM" name="NM" maxlength=15><br>Changing this value may result in incorrect operation.<h3>*</h3></td>
+			</tr>
+			<tr>
+				<th>Static DNS Address</th>
+				<td><input type="text" id="DNS" name="DNS" maxlength=15><br>Changing this value may result in incorrect operation.<h3>*</h3></td>
+			</tr>
+		</table>
+		<div id="wifi_away_settings_div">
+			<table width="710">
+				<tr><th colspan=2><div align="center">Infrastructure Settings</div></th></tr>
+				<tr>
+					 <th  width=25%>Connection Name</th>
+					 <td><input type="text" id="CONNECTION_NAME_2" name="CONNECTION_NAME_2" maxlength=32></td>
+				</tr>
+				<tr>
+					 <th>SSID</th>
+					 <td><div id="scnBtn"><Button class="divButton" onClick="doScan()" style="float:right;margin-right:15px;padding:5px;">Perform WIFI Scan</Button></div>
+					 <input type="text" id="SSID2" name="SSID2" maxlength=31 size=12><h3>*</h3></td>
+				</tr>
+				<tr>
+					 <th>Key</th>
+					 <td><input type="password" id="WIFI_KEY2" name="WIFI_KEY2" maxlength=64 size=32><h3>*</h3></td>
+				</tr>
+            <tr>
+                <th>Cloud Enabled</th>
+                <td><select id="CLOUD_ENABLED" name="CLOUD_ENABLED"><option value=0>Off</option><option value=1>On</option></select><h3>*</h3><br>This is only used in Infrastructure mode. Enables connection to ShareMyCook.com.</td>
+            </tr>
+				<tr onClick="ToggleAdvanced('Infrastructure')" ><th class="shButton" colspan=2><div align="center" id="ToggleAdvancedInfrastructure">Show Advanced Infrastructure Settings +</div></th></tr>
+			</table>
+			<table width="710" id="AdvancedInfrastructure" style="display: none">
+				<tr>
+					 <th>Encryption</th>
+					 <td><select id="WIFI_ENC2" name="WIFI_ENC2"><option value=3>WPA</option><option value=4>WPA, Phrase</option><option value=5>WPA2</option><option value=6>WPA2, Phrase</option><option value=7>WPA Auto</option><option value=8>WPA Auto, Phrase</option></select><h3>*</h3></td>
+				</tr>
+				<tr>
+					<th width=25%>Static IP Address</th>
+					<td width=75%><input type="text" id="IP2" name="IP2" maxlength=15><br>This value is required in infrastructure mode when DHCP is turned off.<h3>*</h3></td>
+				</tr>
+				<tr>
+					<th>Static Gateway Address</th>
+					<td><input type="text" id="GW2" name="GW2" maxlength=15><br>This value is required in infrastructure mode when DHCP is turned off.<h3>*</h3></td>
+				</tr>
+				<tr>
+					<th>Static Netmask Address</th>
+					<td><input type="text" id="NM2" name="NM2" maxlength=15><br>This value is required in infrastructure mode when DHCP is turned off.<h3>*</h3></td>
+				</tr>
+				<tr>
+					<th>Static DNS Address</th>
+					<td><input type="text" id="DNS2" name="DNS2" maxlength=15><br>This value is required in infrastructure mode when DHCP is turned off.<h3>*</h3></td>
+				</tr>
+				<tr>
+					<th>DHCP Client</th>
+					<td><select id="DHCP2" name="DHCP2"><option value=0>Off</option><option value=1>On</option></select><br>This is only used in Infrastructure mode. When in Ad Hoc mode or Hot Spot, device will act as a DHCP Server and DNS Server.<h3>*</h3></td>
+				</tr>
+           <tr>
+               <th>HTTP Username</th>
+               <td><input type="text" id="HTTP_USER" name="HTTP_USER" maxlength=32 size=31></td>
+            </tr>
+            <tr>
+               <th>HTTP Password</th>
+               <td><input type="password" id="HTTP_PASS" name="HTTP_PASS" maxlength=32 size=31><br><div style="padding:5px; max-width:400px;">Set either username or password to blank to disable password protection.</div></td>
+            </tr>
+            <tr>
+               <th>HTTP Port</th>
+               <td><input type="text" id="HTTP_PORT" name="HTTP_PORT" maxlength=5 size=6><h3>*</h3></td>
+            </tr>
+			</table>
+		</div>
+		<p>
+			<font class="alert">* These parameters require a power-cycle.</font>
+		</p>
+		<input type="hidden" name="EEAUTOFLUSH" value="1">
+		</form>
+		<div class="noborder">
+			<TABLE class="tableButtons" border=0>
+				<TR>
+					<TD><input class="divButton" type="button" value="Submit Values" onclick="submitForm()"></TD>
+					<TD><input class="divButton" value="Cancel Changes" type="button" onclick="resetForm();"></TD>
+				</TR>
+			</TABLE>
+		</div>
+	<br>
+<table width="710" style="font-size:11px;">
+<tr><th width=25% >MAC Address</th><td width=75%>00:1E:C0:AB:CD:EF</td></tr>
+<tr><th>FW Version</th><td>4.08, 2.49.12</td></tr>
+</table>
+</div>
+</body>
+</html>

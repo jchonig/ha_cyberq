@@ -1,1 +1,4 @@
 * text=auto eol=lf
+# Device captures are kept byte for byte: the parsers split on their
+# CRLF line endings, which whitespace checks would flag.
+tests/fixtures/** -text -whitespace

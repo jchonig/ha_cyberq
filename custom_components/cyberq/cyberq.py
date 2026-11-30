@@ -40,6 +40,7 @@ import xmltodict
 
 _LOGGER = logging.getLogger(__name__)
 
+HTTP_PORT: Final = 80
 CYBERQ_TEMPERATURE_MIN: Final = 32
 CYBERQ_TEMPERATURE_MAX: Final = 475
 CYBERQ_PROPBAND_MIN: Final = 5
@@ -165,8 +166,8 @@ class CyberqSensorList(CyberqSensor):
     def accept(self, value: Any) -> Self:
         """Import a value from device."""
         index = int(value)
-        if index > len(self.values):
-            raise ValueError(f"Invalid import value for {self.name}: {self.value}")
+        if not 0 <= index < len(self.values):
+            raise ValueError(f"Invalid import value for {self.name}: {value}")
         self.index = index
         return self
 
@@ -258,6 +259,12 @@ class CyberqSensorTimer(CyberqSensor):
         self._value = value
         return self
 
+    @property
+    def seconds(self) -> int:
+        """Return the time left in seconds."""
+        hours, minutes, seconds = (int(part) for part in self._value.split(":"))
+        return (hours * 60 + minutes) * 60 + seconds
+
     def export(self, value: Any) -> Any:
         """Prep the value for setting on the device."""
         if self.read_only:
@@ -291,6 +298,29 @@ class CyberqSensorTemperature(CyberqSensor):
         return int(value)
 
 
+class CyberqSensorTemperatureDifference(CyberqSensorTemperature):
+    """
+    Description of a CyberQ temperature difference.
+
+    Read in tenths and written in whole degrees F, like a temperature,
+    but with its own bounds.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        *,
+        min_value: float,
+        max_value: float,
+        alias: str | None = None,
+        page: Page | None = None,
+    ) -> None:
+        """Init a CyberQ temperature difference."""
+        super().__init__(name=name, alias=alias, page=page)
+        self.min_value = min_value
+        self.max_value = max_value
+
+
 _STATUS_VALUES: Final = [
     "ok",
     "high",
@@ -306,7 +336,7 @@ CYBERQ_SENSORS: Final = {
     "ALARM_BEEPS": CyberqSensorList(
         "ALARM_BEEPS", page=Page.SYSTEM, values=["0", "1", "2", "3", "4", "5"]
     ),
-    "ALARMDEV": CyberqSensorNumber(
+    "ALARMDEV": CyberqSensorTemperatureDifference(
         "ALARMDEV",
         page=Page.CONTROL,
         min_value=CYBERQ_ALARMDEV_MIN,
@@ -315,15 +345,15 @@ CYBERQ_SENSORS: Final = {
     "COOK_CYCTIME": CyberqSensorNumber(
         "COOK_CYCTIME",
         alias="CYCTIME",
-        page=Page.INDEX,
+        page=Page.CONTROL,
         min_value=CYBERQ_CYCLETIME_MIN,
         max_value=CYBERQ_CYCLETIME_MAX,
     ),
     "COOK_NAME": CyberqSensorString("COOK_NAME", page=Page.INDEX),
-    "COOK_PROPBAND": CyberqSensorNumber(
+    "COOK_PROPBAND": CyberqSensorTemperatureDifference(
         "COOK_PROPBAND",
         alias="PROPBAND",
-        page=Page.INDEX,
+        page=Page.CONTROL,
         min_value=CYBERQ_PROPBAND_MIN,
         max_value=CYBERQ_PROPBAND_MAX,
     ),
@@ -393,12 +423,6 @@ CYBERQ_SENSORS: Final = {
 class CyberqSensors:
     """Sensor data."""
 
-    _NAME_RE = re.compile(r"(COOK|FOOD[123])_NAME$")
-    _TEMP_RE = re.compile(r"(COOK|FOOD[123])_(SET|TEMP)$")
-    _STATUS_RE = re.compile(r"(COOK|FOOD[123]|TIMER)_STATUS$")
-    _STATUS = ("OK", "HIGH", "LOW", "DONE", "ERROR", "HOLD", "ALARM", "SHUTDOWN")
-    _TIMER_RE = re.compile(r"^(?P<hours>\d{2}):(?P<minutes>\d{2}):(?P<seconds>\d{2})$")
-
     def __init__(self) -> None:
         """Init sensors."""
         self._sensors: dict[str, Any] = {}
@@ -420,9 +444,8 @@ class CyberqSensors:
 
         return self._sensors == other._sensors
 
-    def __hash__(self) -> int:
-        """Hash."""
-        return hash(self._sensors)
+    # Mutable and compared by value, so not hashable.
+    __hash__ = None  # type: ignore[assignment]
 
     def __getattr__(self, key: str) -> Any:
         """Retrieve a sensor value."""
@@ -458,30 +481,35 @@ class CyberqSensors:
 class CyberqDevice:
     """Monitor a BBQ Guru CyberQ."""
 
+    # The last value in a form's reset function ends with "}", sometimes
+    # followed by a space.
     _PARSE_VALUE_RE = re.compile(
         r"\s*document\.mainForm\.(?P<key>[A-Z1-3]+(_[A-Z]+)?)\.(selectedIndex|value)"
-        r" = (?P<value>[^;]+);$"
+        r" = (?P<value>[^;]+);}?\s*$"
     )
+    # Temperatures in tenths. The second argument is 1 for temperature
+    # differences, which have no 32 degree offset when shown in Celsius.
     _PARSE_TEMP_RE = re.compile(
-        r"\s*document\.mainForm\._(?P<key>[A-Z1-3]+_SET|COOKHOLD)\.value"
-        r" = TempPICToHTML\((?P<value>\d+),0\);}?$"
+        r"\s*document\.mainForm\._(?P<key>[A-Z1-3]+_SET|COOKHOLD|ALARMDEV|PROPBAND)"
+        r"\.value = TempPICToHTML\((?P<value>\d+),\s*[01]\);}?\s*$"
     )
     _MAC_RE = re.compile(r"\b(?P<mac>([A-Z0-9]{2}:){5}[A-Z0-9]{2})\b")
+    # "<th>FW Version</th><td>4.08, 2.49.12</td>": software, then hardware.
+    # The WiFi puts the <td> on the next line.
     _VERSIONS_RE = re.compile(
-        r"FW Version<.*>(?P<sw_version>[0-9\.]+),\s*(?P<hw_version>[0-9\.]+)<"
+        r"FW Version</th>\s*<td[^>]*>\s*(?P<sw_version>[0-9.]+),"
+        r"\s*(?P<hw_version>[0-9.]+)\s*<"
     )
-    _NAME_RE = re.compile(r"^[\w ]+$")
 
     mac: str = ""
     serial_number: str = ""
     sw_version: str = ""
     hw_version: str = ""
     manufacturer: str = "BBQ Guru"
-    _sensors: CyberqSensors = CyberqSensors()
     cyberq_cloud: bool = False
 
     def __init__(
-        self, host: str, session: aiohttp.ClientSession, port: int = 80
+        self, host: str, session: aiohttp.ClientSession, port: int = HTTP_PORT
     ) -> None:
         """Init the CyberQ."""
         self._session = session
@@ -489,6 +517,7 @@ class CyberqDevice:
         self.port = port
         self._base_url = f"http://{host}:{port}"
         self._last_config: dt.datetime | None = None
+        self._sensors = CyberqSensors()
 
         self._index_url = urllib.parse.urljoin(self._base_url, "index.htm")
         self._status_url = urllib.parse.urljoin(self._base_url, "status.xml")
@@ -508,18 +537,18 @@ class CyberqDevice:
             return await response.text()
 
     async def _wifi(self) -> None:
-        """Read WiFi config page."""
+        """Read the MAC address and versions from the WiFi config page."""
         text = await self._get(self._wifi_url)
         for line in text.split("\r\n"):
             match = self._MAC_RE.search(line)
             if match:
                 self.mac = match.group("mac")
                 self.serial_number = "".join(self.mac.split(":")[4:6])
-                continue
-            match = self._VERSIONS_RE.search(line)
-            if match:
-                self.sw_version = match.group("sw_version")
-                self.hw_version = match.group("hw_version")
+                break
+        match = self._VERSIONS_RE.search(text)
+        if match:
+            self.sw_version = match.group("sw_version")
+            self.hw_version = match.group("hw_version")
 
     def _parse_html(self, response: str) -> None:
         """Parse the HTML response."""
@@ -551,7 +580,8 @@ class CyberqDevice:
                 xml_config = await self._get(self._config_xml)
             except aiohttp.client_exceptions.ClientResponseError:
                 self.cyberq_cloud = True
-                await self._wifi()
+            # Only wifi.htm has the hardware version (and the Cloud's MAC).
+            await self._wifi()
 
         if not self.cyberq_cloud:
             if not xml_config:
@@ -620,15 +650,19 @@ class CyberqDevice:
         The CyberQ handles one request at a time, so values on the same
         page are sent in one POST, and the config is read back once.
         """
+        # Write the read-back config into a copy, so the coordinator's
+        # current data stays unchanged and the next refresh sees the
+        # new values as a change.
+        self._sensors = copy.deepcopy(self._sensors)
         pages: dict[str, dict[str, Any]] = {}
         for key, value in values.items():
             _LOGGER.debug("Setting %s %s", key, value)
             sensor = getattr(self._sensors, key)
             _value = sensor.export(value)
-            _key = (
-                sensor.alias if self.cyberq_cloud and sensor.alias is not None else key
-            )
-            _LOGGER.warning("Cyberq.async_set(%s, %s)", _key, _value)
+            # The alias is the name the device's form uses; status.xml
+            # uses the other one.
+            _key = sensor.alias if sensor.alias is not None else key
+            _LOGGER.debug("Cyberq.async_set(%s, %s)", _key, _value)
             pages.setdefault(sensor.page, {})[_key] = _value
 
         for page, data in pages.items():
@@ -654,28 +688,22 @@ class CyberqDevice:
 
         response = await self._get(self._status_url)
 
+        # xmltodict drops the page's XML comments.
         for key, value in xmltodict.parse(response)["nutcstatus"].items():
-            if key == "comment":
-                continue
             self._sensors.accept(key, value)
 
         return self._sensors
-
-    def _valid_name(self, name: str) -> bool:
-        match = self._NAME_RE.match(name)
-        return match is not None
-
-    def _valid_temp(self, temp: str) -> bool:
-        try:
-            itemp = float(temp)
-        except ValueError:
-            return False
-        return CYBERQ_TEMPERATURE_MIN <= itemp <= CYBERQ_TEMPERATURE_MAX
 
     @property
     def sensors(self) -> CyberqSensors:
         """Return the sensors."""
         return self._sensors
+
+    @property
+    def url(self) -> str:
+        """Return the device's web page, with the port if it isn't the default."""
+        port = "" if self.port == HTTP_PORT else f":{self.port}"
+        return f"http://{self.host}{port}/"
 
     @property
     def model(self) -> str:

@@ -1,0 +1,245 @@
+# serializer version: 1
+# name: test_entities[select.cyberq_3456_alarm_beeps-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.cyberq_3456_alarm_beeps',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:alert',
+    'original_name': 'Alarm beeps',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'alarm_beeps',
+    'unique_id': 'CyberQ 3456_alarm_beeps',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[select.cyberq_3456_alarm_beeps-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Alarm beeps',
+      'icon': 'mdi:alert',
+      'options': list([
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.cyberq_3456_alarm_beeps',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '3',
+  })
+# ---
+# name: test_entities[select.cyberq_3456_display_degree_units-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'Celsius',
+        'Fahrenheit',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.cyberq_3456_display_degree_units',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer',
+    'original_name': 'Display degree units',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'deg_units',
+    'unique_id': 'CyberQ 3456_deg_units',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[select.cyberq_3456_display_degree_units-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Display degree units',
+      'icon': 'mdi:thermometer',
+      'options': list([
+        'Celsius',
+        'Fahrenheit',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.cyberq_3456_display_degree_units',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Fahrenheit',
+  })
+# ---
+# name: test_entities[select.cyberq_3456_ramp_probe-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'None',
+        'Food 1',
+        'Food 2',
+        'Food 3',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.cyberq_3456_ramp_probe',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer-lines',
+    'original_name': 'Ramp Probe',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_ramp',
+    'unique_id': 'CyberQ 3456_cook_ramp',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[select.cyberq_3456_ramp_probe-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Ramp Probe',
+      'icon': 'mdi:thermometer-lines',
+      'options': list([
+        'None',
+        'Food 1',
+        'Food 2',
+        'Food 3',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.cyberq_3456_ramp_probe',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'None',
+  })
+# ---
+# name: test_entities[select.cyberq_3456_timeout_action-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'No Action',
+        'Hold',
+        'Alarm',
+        'Shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'select',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'select.cyberq_3456_timeout_action',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:clock',
+    'original_name': 'Timeout action',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'timeout_action',
+    'unique_id': 'CyberQ 3456_timeout_action',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[select.cyberq_3456_timeout_action-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Timeout action',
+      'icon': 'mdi:clock',
+      'options': list([
+        'No Action',
+        'Hold',
+        'Alarm',
+        'Shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'select.cyberq_3456_timeout_action',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'No Action',
+  })
+# ---

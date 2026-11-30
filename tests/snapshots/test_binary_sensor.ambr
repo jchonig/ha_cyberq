@@ -1,0 +1,50 @@
+# serializer version: 1
+# name: test_fan_shorted[binary_sensor.cyberq_3456_fan_shorted-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'binary_sensor.cyberq_3456_fan_shorted',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <BinarySensorDeviceClass.PROBLEM: 'problem'>,
+    'original_icon': 'mdi:fan-alert',
+    'original_name': 'Fan output shorted',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'fan_shorted',
+    'unique_id': 'CyberQ 3456_fan_shorted',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_fan_shorted[binary_sensor.cyberq_3456_fan_shorted-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'problem',
+      'friendly_name': 'CyberQ 3456 Fan output shorted',
+      'icon': 'mdi:fan-alert',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.cyberq_3456_fan_shorted',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---

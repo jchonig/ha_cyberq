@@ -1,0 +1,73 @@
+<nutcallstatus>
+   <!--this is similar to all.xml, but with more values-->
+   <!--all temperatures are displayed in tenths F, regardless of setting of unit-->
+   <!--all temperatures sent by browser to unit should be in F.  you can send tenths F with a decimal place, ex: 123.5-->  
+   <COOK>
+      <COOK_NAME>Smoked Brisket</COOK_NAME>
+      <COOK_TEMP>942</COOK_TEMP>
+      <COOK_SET>330</COOK_SET>
+      <COOK_STATUS>1</COOK_STATUS>
+   </COOK>
+   <FOOD1>
+      <FOOD1_NAME>Brisket</FOOD1_NAME>
+      <FOOD1_TEMP>830</FOOD1_TEMP>
+      <FOOD1_SET>520</FOOD1_SET>
+      <FOOD1_STATUS>3</FOOD1_STATUS>
+   </FOOD1>
+   <FOOD2>
+      <FOOD2_NAME>Food2</FOOD2_NAME>
+      <FOOD2_TEMP>OPEN</FOOD2_TEMP>
+      <FOOD2_SET>1800</FOOD2_SET>
+      <FOOD2_STATUS>4</FOOD2_STATUS>
+   </FOOD2>
+   <FOOD3>
+      <FOOD3_NAME>Food3</FOOD3_NAME>
+      <FOOD3_TEMP>OPEN</FOOD3_TEMP>
+      <FOOD3_SET>1800</FOOD3_SET>
+      <FOOD3_STATUS>4</FOOD3_STATUS>
+   </FOOD3>
+   <OUTPUT_PERCENT>0</OUTPUT_PERCENT>
+   <TIMER_CURR>00:00:00</TIMER_CURR>   
+   <TIMER_STATUS>0</TIMER_STATUS>
+   <SYSTEM>
+      <MENU_SCROLLING>0</MENU_SCROLLING>
+      <LCD_BACKLIGHT>50</LCD_BACKLIGHT>
+      <LCD_CONTRAST>40</LCD_CONTRAST>
+      <DEG_UNITS>1</DEG_UNITS>
+      <ALARM_BEEPS>3</ALARM_BEEPS>
+      <KEY_BEEPS>1</KEY_BEEPS>
+   </SYSTEM>
+   <CONTROL>
+      <TIMEOUT_ACTION>0</TIMEOUT_ACTION>
+      <COOKHOLD>2000</COOKHOLD>
+      <ALARMDEV>270</ALARMDEV>
+      <COOK_RAMP>0</COOK_RAMP>
+      <OPENDETECT>1</OPENDETECT>
+      <CYCTIME>6</CYCTIME>
+      <PROPBAND>300</PROPBAND>
+   </CONTROL>
+   <WIFI>
+      <IP>192.0.2.10</IP>
+      <NM>255.255.255.10</NM>
+      <GW>192.0.2.1</GW>
+      <DNS>192.0.2.10</DNS>
+      <WIFIMODE>0</WIFIMODE>
+      <DHCP>1</DHCP>
+      <SSID>example-ssid</SSID>
+      <MAC>00:1E:C0:12:34:56</MAC>
+      <WIFI_ENC>6</WIFI_ENC>
+      <WIFI_KEY>REDACTED</WIFI_KEY>
+      <HTTP_PORT>80</HTTP_PORT>
+   </WIFI>
+   <SMTP>
+      <SMTP_HOST>smtp.hostname.com</SMTP_HOST>
+      <SMTP_PORT>0</SMTP_PORT>
+      <SMTP_USER></SMTP_USER>
+      <SMTP_PWD></SMTP_PWD>
+      <SMTP_TO>destination@someplace.com</SMTP_TO>
+      <SMTP_FROM>source@someplace.com</SMTP_FROM>
+      <SMTP_SUBJ>Temperature Controller Status E-Mail</SMTP_SUBJ>
+      <SMTP_ALERT>0</SMTP_ALERT>
+   </SMTP>
+   <FWVER>1.7</FWVER>
+</nutcallstatus>

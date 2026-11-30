@@ -4,7 +4,7 @@ rules:
   appropriate-polling: done
   brands: done
   common-modules: done
-  config-flow-test-coverage: todo
+  config-flow-test-coverage: done
   config-flow:
     status: todo
     comment: Add data_description for host and port in strings.json
@@ -39,9 +39,11 @@ rules:
   log-when-unavailable: done
   parallel-updates: todo
   reauthentication-flow:
-    status: exempt
-    comment: CyberQ devices do not require authentication
-  test-coverage: todo
+    status: todo
+    comment: >-
+      Firmware 1.0 and later can require an HTTP username and password,
+      which the config flow can't enter yet
+  test-coverage: done
 
   # Gold
   devices: done
@@ -63,11 +65,7 @@ rules:
     status: exempt
     comment: Each config entry is a single fixed device
   entity-category: done
-  entity-device-class:
-    status: todo
-    comment: >-
-      Proportional band and alarm deviation are temperature deltas but use
-      the temperature device class
+  entity-device-class: done
   entity-disabled-by-default: done
   entity-translations:
     status: todo

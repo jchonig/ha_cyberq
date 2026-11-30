@@ -1,0 +1,20 @@
+<nutcstatus> 
+   <!--all temperatures are displayed in tenths F, regardless of setting of unit--> 
+   <!--all temperatures sent by browser to unit should be in F.  you can send tenths F with a decimal place, ex: 123.5-->   
+   <OUTPUT_PERCENT>100</OUTPUT_PERCENT> 
+   <TIMER_CURR>00:00:00</TIMER_CURR> 
+   <COOK_TEMP>732</COOK_TEMP> 
+   <FOOD1_TEMP>721</FOOD1_TEMP> 
+   <FOOD2_TEMP>719</FOOD2_TEMP> 
+   <FOOD3_TEMP>OPEN</FOOD3_TEMP> 
+   <COOK_STATUS>0</COOK_STATUS> 
+   <FOOD1_STATUS>0</FOOD1_STATUS> 
+   <FOOD2_STATUS>0</FOOD2_STATUS> 
+   <FOOD3_STATUS>4</FOOD3_STATUS> 
+   <TIMER_STATUS>0</TIMER_STATUS> 
+   <DEG_UNITS>1</DEG_UNITS> 
+   <COOK_CYCTIME>6</COOK_CYCTIME> 
+   <COOK_PROPBAND>300</COOK_PROPBAND> 
+   <COOK_RAMP>0</COOK_RAMP> 
+   <FAN_SHORTED>0</FAN_SHORTED> 
+</nutcstatus>

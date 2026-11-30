@@ -81,7 +81,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CyberqConfigEntry) -> bo
     entry.runtime_data = coordinator
 
     coordinator.device_info = DeviceInfo(
-        configuration_url=f"http://{coordinator.cyberq.host}/",
+        configuration_url=coordinator.cyberq.url,
         identifiers={(DOMAIN, coordinator.cyberq.serial_number)},
         connections={(CONNECTION_NETWORK_MAC, coordinator.cyberq.mac)},
         serial_number=coordinator.cyberq.serial_number,

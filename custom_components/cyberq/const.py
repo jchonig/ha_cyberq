@@ -31,6 +31,11 @@ DOMAIN: Final = "cyberq"
 
 UPDATE_INTERVAL: Final = timedelta(seconds=5)
 
+# How long the device may fail to answer polls before its entities go
+# unavailable. The CyberQ Cloud stops answering for a few seconds at a
+# time, and one failed poll shouldn't make every entity unavailable.
+UNAVAILABLE_AFTER: Final = timedelta(seconds=60)
+
 
 STATUS_ICONS: Final = {
     0: "mdi:fire",

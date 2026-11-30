@@ -1,0 +1,449 @@
+# serializer version: 1
+# name: test_entities[sensor.cyberq_3456_fan_speed-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_fan_speed',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:fan',
+    'original_name': 'Fan speed',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'fan_speed',
+    'unique_id': 'CyberQ 3456_fan_speed',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_fan_speed-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Fan speed',
+      'icon': 'mdi:fan',
+      'unit_of_measurement': '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_fan_speed',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_pit_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_pit_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': 'mdi:thermometer-high',
+    'original_name': 'Pit status',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_status',
+    'unique_id': 'CyberQ 3456_pit_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_pit_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'enum',
+      'friendly_name': 'CyberQ 3456 Pit status',
+      'icon': 'mdi:thermometer-high',
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_pit_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'high',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe1_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_probe1_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': 'mdi:check-circle',
+    'original_name': 'Probe 1 status',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_status',
+    'unique_id': 'CyberQ 3456_probe1_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe1_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'enum',
+      'friendly_name': 'CyberQ 3456 Probe 1 status',
+      'icon': 'mdi:check-circle',
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_probe1_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'done',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe2_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_probe2_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': 'mdi:thermometer-alert',
+    'original_name': 'Probe 2 status',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_status',
+    'unique_id': 'CyberQ 3456_probe2_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe2_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'enum',
+      'friendly_name': 'CyberQ 3456 Probe 2 status',
+      'icon': 'mdi:thermometer-alert',
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_probe2_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'error',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe3_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_probe3_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': 'mdi:thermometer-alert',
+    'original_name': 'Probe 3 status',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'cook_status',
+    'unique_id': 'CyberQ 3456_probe3_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_probe3_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'enum',
+      'friendly_name': 'CyberQ 3456 Probe 3 status',
+      'icon': 'mdi:thermometer-alert',
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_probe3_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'error',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_timer_curr-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_timer_curr',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DURATION: 'duration'>,
+    'original_icon': 'mdi:timer',
+    'original_name': 'Timer remaining',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'timer_curr',
+    'unique_id': 'CyberQ 3456_timer_curr',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_timer_curr-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'duration',
+      'friendly_name': 'CyberQ 3456 Timer remaining',
+      'icon': 'mdi:timer',
+      'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_timer_curr',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_timer_status-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.cyberq_3456_timer_status',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'Timer status',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'timer_status',
+    'unique_id': 'CyberQ 3456_timer_status',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.cyberq_3456_timer_status-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'device_class': 'enum',
+      'friendly_name': 'CyberQ 3456 Timer status',
+      'options': list([
+        'ok',
+        'high',
+        'low',
+        'done',
+        'error',
+        'hold',
+        'alarm',
+        'shutdown',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.cyberq_3456_timer_status',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'ok',
+  })
+# ---

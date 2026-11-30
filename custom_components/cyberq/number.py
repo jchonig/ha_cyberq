@@ -36,7 +36,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -48,9 +48,9 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the demo number platform."""
+    """Set up the CyberQ number entities."""
     coordinator = entry.runtime_data
     async_add_entities(
         [
@@ -60,7 +60,8 @@ async def async_setup_entry(
                 icon="mdi:thermometer-lines",
                 cyberq_name_key="COOK_PROPBAND",
                 step=1,
-                device_class=NumberDeviceClass.TEMPERATURE,
+                # A temperature difference: no device class, so HA does
+                # not convert it as an absolute temperature.
                 unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
                 disabled=True,
             ),
@@ -71,6 +72,7 @@ async def async_setup_entry(
                 cyberq_name_key="COOK_CYCTIME",
                 step=1,
                 unit_of_measurement=UnitOfTime.SECONDS,
+                device_class=NumberDeviceClass.DURATION,
                 disabled=True,
             ),
             CyberqNumber(
@@ -79,8 +81,8 @@ async def async_setup_entry(
                 icon="mdi:thermometer-alert",
                 cyberq_name_key="ALARMDEV",
                 step=1,
-                device_class=NumberDeviceClass.TEMPERATURE,
-                unit_of_measurement=UnitOfTime.SECONDS,
+                # A temperature difference, like COOK_PROPBAND.
+                unit_of_measurement=UnitOfTemperature.FAHRENHEIT,
                 disabled=True,
             ),
             CyberqNumber(
@@ -116,7 +118,7 @@ async def async_setup_entry(
 
 
 class CyberqNumber(CoordinatorEntity[CyberqDataUpdateCoordinator], NumberEntity):
-    """Representation of a Cyberq temperature probe as a thermostat ."""
+    """A CyberQ numeric setting."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False

@@ -37,10 +37,10 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorEntityDescription,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -114,7 +114,9 @@ SENSOR_TYPES: tuple[CyberqSensorEntityDescription, ...] = (
     CyberqSensorEntityDescription(
         key="timer_curr",
         translation_key="timer_curr",
-        value=lambda data: data.TIMER_CURR.value,
+        value=lambda data: data.TIMER_CURR.seconds,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
         icon="mdi:timer",
         entity_registry_enabled_default=False,
     ),
@@ -124,7 +126,7 @@ SENSOR_TYPES: tuple[CyberqSensorEntityDescription, ...] = (
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add Cyberq entities from a config_entry."""
     coordinator = entry.runtime_data
@@ -132,12 +134,20 @@ async def async_setup_entry(
     async_add_entities(
         CyberqSensor(coordinator, description)
         for description in SENSOR_TYPES
-        if description.value(coordinator.data) is not None
+        if _exists(description, coordinator.data)
     )
 
 
+def _exists(description: CyberqSensorEntityDescription, data: CyberqSensors) -> bool:
+    """Return whether the device reports a value for this sensor."""
+    try:
+        return description.value(data) is not None
+    except AttributeError:
+        return False
+
+
 class CyberqSensor(CoordinatorEntity[CyberqDataUpdateCoordinator], SensorEntity):
-    """Define an Cyberq sensor."""
+    """A CyberQ sensor."""
 
     _attr_has_entity_name = True
     entity_description: CyberqSensorEntityDescription
@@ -152,6 +162,8 @@ class CyberqSensor(CoordinatorEntity[CyberqDataUpdateCoordinator], SensorEntity)
         self._attr_device_info = coordinator.device_info
         self._attr_native_value = description.value(coordinator.data)
         self._attr_icon = description.icon
+        if description.icon_fn is not None:
+            self._attr_icon = description.icon_fn(coordinator.data)
         self._attr_unique_id = f"{coordinator.device_info['name']}_{description.key}"
         self.entity_id = async_generate_entity_id(
             ENTITY_ID_FORMAT, self.unique_id, hass=coordinator.hass

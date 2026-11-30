@@ -1,0 +1,24 @@
+#!/bin/sh
+# Run the test suite in a Docker container, on the Python version CI
+# uses for the minimum Home Assistant release. The virtualenv lives in a
+# Docker volume, so later runs only reinstall what changed.
+#
+# Usage: scripts/test [pytest arguments]
+#   scripts/test                      run the tests with coverage
+#   scripts/test --snapshot-update    regenerate the syrupy snapshots
+# Set PYTHON to override the Python image version.
+
+set -e
+
+python="${PYTHON:-3.13}"
+
+cd "$(dirname "$0")/.."
+
+docker run --rm -v "$PWD":/code -w /code \
+    -v "ha_cyberq_test_py${python}:/venv" \
+    "python:$python" sh -ec '
+        [ -x /venv/bin/python ] || python3 -m venv /venv
+        /venv/bin/pip install -q --disable-pip-version-check \
+            -r requirements_test.txt
+        exec /venv/bin/pytest --cov --cov-report=term-missing "$@"
+    ' sh "$@"

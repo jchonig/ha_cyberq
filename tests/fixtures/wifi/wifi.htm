@@ -1,0 +1,349 @@
+<html>
+<head>
+<style type="text/css">
+   *
+   {
+      font-family: Arial;
+   }
+   body
+   {
+      background-color: #FFFFFF;
+   }
+   table
+   {
+      border-collapse: collapse;
+   }
+   table, th, td
+   {
+      border: 1px solid black;
+   }
+   th
+   {
+      background-color: #CCCCCC;
+   }
+   td
+   {
+      padding: 5px;
+   }
+   .top table, .top th, .top td
+   {
+      border: 0px;
+   }
+   .noborder table, .noborder th, .noborder td
+   {
+      border: 0px;
+   }
+   font.alert
+   {
+      color: #C00000;
+      font-weight: bold;
+   }
+</style>
+<script type="text/javascript">
+function resetForm()
+{
+   document.mainForm.IP.value = "192.0.2.10";
+   document.mainForm.GW.value = "192.0.2.1";
+   document.mainForm.NM.value = "255.255.255.10";
+   document.mainForm.DNS.value = "192.0.2.10";
+   document.mainForm.WIFIMODE.selectedIndex = 0;
+   document.mainForm.DHCP.selectedIndex = 1;
+   document.mainForm.SSID.value = "example-ssid";
+   document.mainForm.WIFI_KEY.value = "REDACTED";
+   document.mainForm.HTTP_USER.value = "";
+   document.mainForm.HTTP_PASS.value = "";
+   document.mainForm.HTTP_PORT.value = "80";
+   wifiEncReset(6);
+}
+
+function wifiEncAddOption(name, val)
+{
+  var elOptNew = document.createElement('option');
+  elOptNew.text = name;
+  elOptNew.value = val;
+  var elSel = document.getElementById('WIFI_ENC');
+
+  try {
+    elSel.add(elOptNew, null); // standards compliant; doesn't work in IE
+  }
+  catch(ex) {
+    elSel.add(elOptNew); // IE only
+  }
+}
+
+function wifiEncReset(value)
+{
+   var elSel = document.getElementById('WIFI_ENC');
+   
+   //remove all elements
+   while (elSel.length > 0)
+   {
+      elSel.remove(elSel.length - 1);
+   }
+   
+   wifiEncAddOption("Open", 0);
+   wifiEncAddOption("WEP40", 1);
+   wifiEncAddOption("WEP104", 2);
+   wifiEncAddOption("WEP Auto", 9);
+   
+   if (document.mainForm.WIFIMODE.selectedIndex == 0)
+   {
+      //infrastructure has more options
+      wifiEncAddOption("WPA", 3);
+      wifiEncAddOption("WPA, Phrase", 4);
+      wifiEncAddOption("WPA2", 5);
+      wifiEncAddOption("WPA2, Phrase", 6);
+      wifiEncAddOption("WPA Auto", 7);
+      wifiEncAddOption("WPA Auto, Phrase", 8);
+      
+      max = 9;
+   }
+   else
+   {
+      if ((value >= 3) && (value <= 8))
+      {
+         value = 0;
+      }
+   }
+
+   document.mainForm.WIFI_ENC.value = value;
+}
+
+function wifiModeChanged()
+{
+   wifiEncReset(document.mainForm.WIFI_ENC.value);
+}
+
+function MyMessageBox(myMsg)
+{
+   alert(myMsg);
+}
+
+function isXDigit(aChar)
+{
+   return (isDigit(aChar) || isA2F(aChar));
+}
+// Test for digits
+function isDigit(aChar)
+{
+   myCharCode = aChar.charCodeAt(0);
+
+   if((myCharCode > 47) && (myCharCode <  58))
+   {
+      return true;
+   }
+
+   return false;
+}
+// Test for letters A to F
+function isA2F(aChar)
+{
+   myCharCode = aChar.charCodeAt(0);
+
+   if(((myCharCode > 64) && (myCharCode <  71)) ||
+      ((myCharCode > 96) && (myCharCode < 103)))
+   {
+      return true;
+   }
+
+   return false;
+}
+
+function submitForm()
+{
+      //todo
+   var length, length2, digitsOnly;
+   var ok = 1;
+   var i;
+   
+   length2 = 0;
+      
+   if (document.mainForm.WIFI_ENC.value == 1)
+   {
+      //wep40
+      length = 10;
+      digitsOnly = 1;
+   }
+   else if (document.mainForm.WIFI_ENC.value == 2)
+   {
+      //wep104
+      length = 26;
+      digitsOnly = 1;
+   }
+   else if (document.mainForm.WIFI_ENC.value == 9)
+   {
+      //wep40 or wep104
+      length = 26;
+      length2 = 10;
+      digitsOnly = 1;
+   }
+   else if (
+               (document.mainForm.WIFI_ENC.value == 3) ||
+               (document.mainForm.WIFI_ENC.value == 5) ||
+               (document.mainForm.WIFI_ENC.value == 7)
+            )
+   {
+      //wpa, wpa2 or wpa auto
+      length = 64;
+      digitsOnly = 1;
+   }
+   else
+   {
+      // wpa phrase or open
+      length = 0;       //no required length
+      digitsOnly = 0;
+   }
+   
+   if 
+   (
+      length &&
+      length2
+   )
+   {
+      if
+      (
+         (document.mainForm.WIFI_KEY.value.length != length) &&
+         (document.mainForm.WIFI_KEY.value.length != length2)
+      )
+      {
+         ok = 0;
+      }
+   }
+   else if (length && (document.mainForm.WIFI_KEY.value.length != length))
+   {
+      ok = 0;
+   }
+   
+   if (digitsOnly)
+   {
+      for (i=0; i<document.mainForm.WIFI_KEY.value.length; i++)
+      {
+         if (!isXDigit(document.mainForm.WIFI_KEY.value.charAt(i)))
+         {
+            ok = 0;
+         }
+      }
+   }
+   
+   if (!ok)
+   {
+      var str;
+      str = "Encryption key must be " + length;
+      if (length2)
+      {
+         str = str + " or " + length2;
+      }
+      str = str + " HEX characters (0..9, A..F)";
+      
+      MyMessageBox(str);
+   }
+   
+   if (ok)
+   {
+      document.mainForm.submit();
+   }
+}
+</script>
+
+<title>CyberQ Temperature Controller - WIFI Setup</title>
+</head>
+
+<body onload="resetForm('');">
+<form name="mainForm" method="POST">
+<input type="hidden" name="EEAUTOFLUSH" value="0">
+
+<H2>WIFI Setup</H2>
+
+<p>
+<table width=600>
+<tr>
+   <th with=25%>MAC Address</th>
+   <td width=75%>00:1E:C0:12:34:56</td>
+</tr>
+<tr>
+   <th>FW Version</th>
+   <td>1.7, 2.49.12</td>
+</tr>
+<tr>
+   <th>Static IP Address</th>
+   <td><input type="text" name="IP" maxlength=15><br/><font size=-1>This is the value used when a.) using Infrastructure mode and DHCP client is turned off or b.) using Ad Hoc mode</font></td>
+</tr>
+<tr>
+   <th>Static Gateway Address</th>
+   <td><input type="text" name="GW" maxlength=15><br/><font size=-1>This is the value used when using Infrastructure mode and DHCP client is turned off.  Ignored when using Infrastructure mode with DHCP client on or Ad Hoc mode.</font></td>
+</tr>
+<tr>
+   <th>Static Netmask Address</th>
+   <td><input type="text" name="NM" maxlength=15><br/><font size=-1>This is the value used when using Infrastructure mode and DHCP client is turned off.  Ignored when using Infrastructure mode with DHCP client on or Ad Hoc mode.</font></td>
+</tr>
+<tr>
+   <th>Static DNS Address</th>
+   <td><input type="text" name="DNS" maxlength=15><br/><font size=-1>This is the value used when using Infrastructure mode and DHCP client is turned off.  Ignored when using Infrastructure mode with DHCP client on or Ad Hoc mode.</font></td>
+</tr>
+<tr>
+   <th>WIFI Mode</th>
+   <td><select name="WIFIMODE" onchange="wifiModeChanged();"><option value=0>Infrastructure</option><option value=1>Ad Hoc</option></select>
+</tr>
+<tr>
+   <th>DHCP Client</th>
+   <td><select name="DHCP"><option value=0>Off</option><option value=1>On</option></select><BR/><font size=-1>This is only used in Infrastructure mode.  When in Ad Hoc mode, device will act as a DHCP Server and DNS Server.</font></td>
+</tr>
+<tr>
+   <th>SSID</th>
+   <td><input type="text" name="SSID" maxlength=31></td>
+</tr>
+<tr>
+   <th>Encryption</th>
+   <td><select name="WIFI_ENC" id="WIFI_ENC"><option value=0>Open</option></select><BR/></td>
+</tr>
+<tr>
+   <th>Key</th>
+   <td><input type="password" name="WIFI_KEY" maxlength=64 size=50></td>
+</tr>
+<tr>
+   <th>HTTP Username</th>
+   <td><input type="text" name="HTTP_USER" maxlength=32 size=42></td>
+</tr>
+<tr>
+   <th>HTTP Password</th>
+   <td><input type="password" name="HTTP_PASS" maxlength=32 size=42><BR/><font size=-1>Set either username or password to blank to disable password protection.</font></td>
+</tr>
+<tr>
+   <th>HTTP Port</th>
+   <td><input type="text" name="HTTP_PORT" maxlength=5 size=6></td>
+</tr>
+</table>
+</p>
+
+<p>
+<font class="alert">These parameters require a power-cycle.</font>
+</p>
+
+<input type="hidden" name="EEAUTOFLUSH" value="1">
+
+<div class="noborder">
+<p><TABLE BORDER=0>
+<TR>
+   <TD><input type="button" value="Submit Values" onclick="submitForm()"/></TD>
+   <TD><input value="Cancel Changes" type="button" onclick="resetForm();"/></TD></form>
+   <form action="scan.htm" method="post"><TD><input type="hidden" name="WIFI_SCAN_START" value="1"><input type="submit" value="Perform WIFI Scan"></TD></form>
+   <form action="reboot.htm"><TD><input type="submit" value="Reboot Device"></TD></form>
+</TABLE></P>
+</div>
+
+<div class="top">
+  <table border="0">
+    <tr>
+      <td>
+        <A HREF="/"><img src="logo.jpg" align="left" width="125" height="150" border=0/></A>
+      </td>
+      <td valign="bottom">
+        <H1>CyberQ Temperature Controller</H1>
+        <a href="/">Main Screen</A> | <a href="system.htm">System Setup</A> | <a href="control.htm">Control Setup</A> | <a href="wifi.htm">WIFI Setup</A> | <a href="email.htm">Email Alerts</A>
+      </td>
+    </tr>
+  </table>
+</div>
+
+</body>
+</html>

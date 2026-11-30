@@ -32,7 +32,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -43,7 +43,7 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add Cyberq entities from a config_entry."""
     coordinator = entry.runtime_data
@@ -81,10 +81,9 @@ async def async_setup_entry(
 
 
 class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity):
-    """Define an Cyberq binary sensor."""
+    """A CyberQ on/off setting."""
 
     _attr_has_entity_name = True
-    _attr_native_value: bool
 
     def __init__(
         self,
@@ -106,29 +105,32 @@ class CyberqSwitch(CoordinatorEntity[CyberqDataUpdateCoordinator], SwitchEntity)
         self._attr_unique_id = f"{coordinator.device_info['name']}_{key}"
         self._cyberq_name_key = cyberq_name_key
         self._attr_entity_category = entity_category
-        self._attr_available = hasattr(self.coordinator.data, self._cyberq_name_key)
         self._attr_entity_registry_enabled_default = not disabled
 
     @property
-    def is_on(self) -> bool:
-        """Return the state of the sensor."""
-        return self._attr_native_value
+    def available(self) -> bool:
+        """Return whether the device is reachable and reports this value."""
+        return super().available and hasattr(
+            self.coordinator.data, self._cyberq_name_key
+        )
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return the state of the switch."""
+        sensor = getattr(self.coordinator.data, self._cyberq_name_key, None)
+        return None if sensor is None else sensor.value
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
         await self.coordinator.cyberq.async_set(self._cyberq_name_key, 1)
+        await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
         await self.coordinator.cyberq.async_set(self._cyberq_name_key, 0)
+        await self.coordinator.async_request_refresh()
 
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""
-        self._attr_available = hasattr(self.coordinator.data, self._cyberq_name_key)
-        if not self._attr_available:
-            return
-        self._attr_native_value = getattr(
-            self.coordinator.data, self._cyberq_name_key
-        ).value
         self.async_write_ha_state()

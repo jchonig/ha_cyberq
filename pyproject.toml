@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["custom_components.cyberq"]
+
+[tool.coverage.report]
+show_missing = true
+# Every line is covered; the quality scale's test-coverage rule asks
+# for more than 95%.
+fail_under = 100
+# The command-line tool in cyberq.py is for live testing against a device.
+# Imports only for type checking never run.
+exclude_also = ['if __name__ == "__main__":', "if TYPE_CHECKING:"]

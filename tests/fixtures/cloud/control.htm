@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<head>
+<style>
+   * {font-family: Arial;}
+   .top table, .top th, .top td, .noborder table, .noborder th, .noborder td {border: 0px !important;}
+</style>
+<link rel="stylesheet" type="text/css" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="text/javascript">
+var displayInF=1;
+
+function DegUnitsChar(){
+ var unit;   
+   if (!displayInF)
+   unit = 'C';
+   else
+   unit = 'F';
+ return unit;}
+
+function TempHTMLToPIC(temp, no32){
+ if (!displayInF){
+  temp *= 9;
+  temp /= 5;  
+  if (!no32)
+   {temp += 32;}}   
+ temp *= 10;
+ temp = Math.round(temp);
+ temp /= 10; 
+ return temp;}
+
+function TempPICToHTML(temp, no32){
+ if (!displayInF){
+  if (!no32)
+    temp -= 320;
+  temp *= 5;
+  temp /= 9;}
+ temp = Math.round(temp);
+ temp /= 10;
+ return temp;}
+
+function initForm(){
+ document.mainForm.TIMEOUT_ACTION.selectedIndex = 0;
+ document.mainForm._COOKHOLD.value = TempPICToHTML(2000,0);
+ document.mainForm._ALARMDEV.value = TempPICToHTML(500,1);
+ document.mainForm.COOK_RAMP.selectedIndex = 0;
+ document.mainForm.OPENDETECT.selectedIndex = 1;
+ document.mainForm.CYCTIME.value = 6;
+ document.mainForm._PROPBAND.value = TempPICToHTML(300,1);}
+
+function submitForm(){
+ if(CheckUserInputs()){
+  var fixedForm = document.mainForm;
+  fixedForm.COOKHOLD.value = TempHTMLToPIC(fixedForm._COOKHOLD.value,0);
+  fixedForm.ALARMDEV.value = TempHTMLToPIC(fixedForm._ALARMDEV.value,1);
+  fixedForm.PROPBAND.value = TempHTMLToPIC(fixedForm._PROPBAND.value,1);	   
+  fixedForm.submit();}}
+
+function CheckUserInputs(){
+ var valid = true; 
+ var field = document.getElementById("_COOKHOLD");
+ var value = parseInt(field.value, 10);
+ if(isNaN(value) || value < 32 || value > 475){
+      field.style.borderColor="red";
+      valid = false;}
+  else
+  field.style.borderColor="green";
+ 
+  field = document.getElementById("_ALARMDEV");
+  value = parseInt(field.value, 10);
+  if(isNaN(value) || value < 10 || value > 100){
+     field.style.borderColor="red";
+     valid = false;}
+   else
+    field.style.borderColor="green";
+   field = document.getElementById("CYCTIME");
+   value = parseInt(field.value, 10);
+  if(isNaN(value) || value < 1 || value > 30){
+     field.style.borderColor="red";
+     valid = false;}
+  else
+     field.style.borderColor="green";
+  field = document.getElementById("_PROPBAND");
+  value = parseInt(field.value, 10);
+  if(isNaN(value) || value < 5 || value > 100){
+     field.style.borderColor="red";
+     valid = false;}
+   else
+    field.style.borderColor="green";
+   return valid;}
+
+function ToggleAdvanced(id){
+  var section = document.getElementById('Advanced'+id);
+  if (section != null)
+    section.style.display = (section.style.display == 'none') ? '' : 'none';
+  var toggle = document.getElementById('ToggleAdvanced'+id);
+  if (toggle != null){
+    var oldTexts = ['Show','+'];
+    var newTexts = ['Hide','-'];
+    for (var i = 0; i < oldTexts.length; i++){
+      var oldText = oldTexts[i];
+      var newText = newTexts[i];
+      if (toggle.textContent.indexOf(oldText) == -1){
+        var tempText = oldText;
+        oldText = newText;
+        newText = tempText;}
+      toggle.textContent = toggle.textContent.replace(oldText, newText);}}}
+
+</script>
+<title>CyberQ Cloud Temperature Controller - Control Setup</title>
+</head>
+<body onload="initForm('');">
+<div id="divHeading"><div class="top">
+  <table border="0">
+    <tr>
+      <td>
+        <A href="index.htm"><img src="logo.png" alt="BBQ GURU Logo"/></A>
+      </td>
+      <td valign="bottom">
+        <H1>CyberQ Cloud Temperature Controller</H1>
+        <a href="index.htm">Main Screen</A> | <a href="system.htm">System Setup</A> | <a href="control.htm">Control Setup</A> | <a href="wifi.htm">WIFI Setup</A>
+      </td>
+    </tr>
+  </table>
+<div class="pageTitle"><h2>Control Setup</h2></div>
+</div></div>
+<div id="divContainer" style="padding-top:0;">
+<form name="mainForm" method="post">
+<input type="hidden" name="EEAUTOFLUSH" value="0">
+<input type="hidden" name="COOKHOLD" value="0">
+<input type="hidden" name="PROPBAND" value="0">
+<input type="hidden" name="ALARMDEV" value="0">
+<table width="710">
+<tr>
+   <th width=25%>Cook Hold</th>
+   <td width=75%>
+   	<span><input type="text" id="_COOKHOLD" name="_COOKHOLD" maxlength=5 size=6 style="display:inline;">&nbsp;<script>document.write(DegUnitsChar())</script></span></td>
+</tr>
+<tr>
+   <th>Timeout Action</th>
+   <td>
+      <select id="TIMEOUT_ACTION" name="TIMEOUT_ACTION">
+         <option value=0>No Action</option>
+         <option value=1>Hold</option>
+         <option value=2>Alarm</option>
+         <option value=3>Shutdown</option>
+      </select>
+   </td>
+</tr>
+<tr>
+   <th>Alarm Deviation</th>
+   <td><span><input type="text" id="_ALARMDEV" name="_ALARMDEV" maxlength=5 size=6 style="display:inline;">&nbsp;<script>document.write(DegUnitsChar())</script></span></td>
+</tr>
+<tr>
+   <th>Ramp</th>
+   <td>
+      <select id="COOK_RAMP" name="COOK_RAMP">
+         <option value=0>Off</option>
+         <option value=1>Food 1 (Breast)</option>
+         <option value=2>Food 2 (Breast)</option>
+         <option value=3>Food 3 (Food3)</option>
+      </select>
+   </td>
+</tr>
+<tr>
+   <th width=25%>Open Detect</th>
+   <td width=75%>
+      <select id="OPENDETECT" name="OPENDETECT">
+         <option value=0>Off</option>
+         <option value=1>On</option>
+      </select>
+   </td>
+</tr>
+      <tr onClick="ToggleAdvanced('Control')"><th class="shButton" colspan=2><center id="ToggleAdvancedControl">Show Advanced Control Settings +</center></th></tr>
+</table>
+<table width="710" id="AdvancedControl" style="display:none;">
+<tr>
+   <th width="25%">Cyc Time</th>
+   <td width="75%"><input type="text" id="CYCTIME" name="CYCTIME" maxlength=2 size=3></td>
+</tr>
+<tr>
+   <th>Prop Band</th>
+   <td><span><input type="text" id="_PROPBAND" name="_PROPBAND" maxlength=5 size=6 style="display:inline;">&nbsp;<script>document.write(DegUnitsChar())</script></span></td>
+</tr>
+</table>
+<input type="hidden" name="EEAUTOFLUSH" value="1">
+<div class="noborder">
+<TABLE border=0><TR><TD><input class="divButton" type="button" value="Submit Values" onclick="submitForm()"/></TD><TD><input class="divButton" value="Cancel Changes" type="button" onclick="initForm();"/></TD></TR>
+</TABLE>
+</div>
+</form>
+</div>
+</body>
+</html>

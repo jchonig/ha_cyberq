@@ -1,0 +1,229 @@
+# serializer version: 1
+# name: test_entities[text.cyberq_3456_cook_name-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'text',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'text.cyberq_3456_cook_name',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:fire',
+    'original_name': 'Cook Name',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_cook_name',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[text.cyberq_3456_cook_name-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Cook Name',
+      'icon': 'mdi:fire',
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'context': <ANY>,
+    'entity_id': 'text.cyberq_3456_cook_name',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Smoked Brisket',
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe1_name-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'text',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'text.cyberq_3456_probe1_name',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer',
+    'original_name': 'Probe 1 Name',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_probe1_name',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe1_name-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Probe 1 Name',
+      'icon': 'mdi:thermometer',
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'context': <ANY>,
+    'entity_id': 'text.cyberq_3456_probe1_name',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Brisket',
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe2_name-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'text',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'text.cyberq_3456_probe2_name',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer',
+    'original_name': 'Probe 2 Name',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_probe2_name',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe2_name-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Probe 2 Name',
+      'icon': 'mdi:thermometer',
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'context': <ANY>,
+    'entity_id': 'text.cyberq_3456_probe2_name',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Food2',
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe3_name-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': set({
+    }),
+    'area_id': None,
+    'capabilities': dict({
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'text',
+    'entity_category': <EntityCategory.CONFIG: 'config'>,
+    'entity_id': 'text.cyberq_3456_probe3_name',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:thermometer',
+    'original_name': 'Probe 3 Name',
+    'platform': 'cyberq',
+    'previous_unique_id': None,
+    'supported_features': 0,
+    'translation_key': 'probe',
+    'unique_id': 'CyberQ 3456_probe3_name',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[text.cyberq_3456_probe3_name-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'friendly_name': 'CyberQ 3456 Probe 3 Name',
+      'icon': 'mdi:thermometer',
+      'max': 20,
+      'min': 1,
+      'mode': <TextMode.TEXT: 'text'>,
+      'pattern': '^\\w[\\w +]*$',
+    }),
+    'context': <ANY>,
+    'entity_id': 'text.cyberq_3456_probe3_name',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Food3',
+  })
+# ---

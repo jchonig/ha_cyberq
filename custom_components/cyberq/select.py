@@ -27,12 +27,11 @@ SOFTWARE.
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import CyberqConfigEntry, CyberqDataUpdateCoordinator
@@ -44,9 +43,9 @@ _LOGGER = logging.getLogger(__name__)
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: CyberqConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the demo number platform."""
+    """Set up the CyberQ select entities."""
     coordinator = entry.runtime_data
     async_add_entities(
         [
@@ -90,7 +89,7 @@ async def async_setup_entry(
 
 
 class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity):
-    """Representation of a Cyberq temperature probe as a thermostat ."""
+    """A CyberQ setting with a list of choices."""
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -105,7 +104,6 @@ class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity)
         key: str,
         translation_key: str,
         options: list[str],
-        translation_placeholders: Mapping[str, str] | None = None,
         disabled: bool = False,
     ) -> None:
         """Initialize the selection device."""
@@ -115,8 +113,6 @@ class CyberqSelect(CoordinatorEntity[CyberqDataUpdateCoordinator], SelectEntity)
         self._cyberq_name_key = cyberq_name_key
         self._attr_name = key
         self._attr_translation_key = translation_key
-        if translation_placeholders is not None:
-            self._attr_translation_placeholders = translation_placeholders
         self._attr_icon = icon
         self._attr_options = options
         self._attr_entity_registry_enabled_default = not disabled
