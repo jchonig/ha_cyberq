@@ -11,18 +11,22 @@ from unittest.mock import patch
 import pytest
 from homeassistant.components.automation.helpers import async_get_blueprints
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core_config import async_process_ha_core_config
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_mock_service,
 )
+from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.cyberq.alert_blueprint import (
     BLUEPRINT_FILE,
     BLUEPRINT_PATH,
+    BLUEPRINT_URL,
     STORAGE_KEY,
     STORAGE_VERSION,
     async_install_blueprint,
+    async_register_blueprint_view,
 )
 
 from .conftest import FakeCyberq, async_setup_integration
@@ -108,22 +112,42 @@ def _integration_version(version: str) -> Any:
     return patch("custom_components.cyberq.alert_blueprint.async_get_integration", get)
 
 
-async def test_release_version_is_shown(
+async def test_release_version_and_url(
     hass: HomeAssistant,
     reloads: list[ServiceCall],
     target: Path,
 ) -> None:
-    """A release fills in its version; the next release updates it."""
+    """A release fills in its version and this instance's URL; upgrades update it."""
+    await async_process_ha_core_config(hass, {"internal_url": "http://ha.test:8123"})
     with _integration_version("0.5.1"):
         await async_install_blueprint(hass)
     text = target.read_text(encoding="utf-8")
     assert "Version: 0.5.1" in text
     assert "Version: development" not in text
+    assert f"source_url: http://ha.test:8123{BLUEPRINT_URL}" in text
 
     with _integration_version("0.5.2"):
         await async_install_blueprint(hass)
     assert "Version: 0.5.2" in target.read_text(encoding="utf-8")
     assert len(reloads) == 1
+
+
+async def test_served_blueprint_matches_installed(
+    hass: HomeAssistant,
+    reloads: list[ServiceCall],
+    target: Path,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """The served blueprint, fetched without login, is the installed text."""
+    await async_process_ha_core_config(hass, {"internal_url": "http://ha.test:8123"})
+    assert await async_setup_component(hass, "http", {})
+    async_register_blueprint_view(hass)
+    await async_install_blueprint(hass)
+
+    client = await hass_client_no_auth()
+    response = await client.get(BLUEPRINT_URL)
+    assert response.status == 200
+    assert await response.text() == target.read_text(encoding="utf-8")
 
 
 async def test_installed_on_setup(

@@ -36,7 +36,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.typing import ConfigType
 
-from .alert_blueprint import async_install_blueprint
+from .alert_blueprint import async_install_blueprint, async_register_blueprint_view
 from .const import DOMAIN
 from .coordinator import CyberqDataUpdateCoordinator
 from .cyberq import CyberqDevice
@@ -66,6 +66,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the service actions, serve the dashboard and install the blueprint."""
     async_setup_services(hass)
     await async_register_frontend(hass)
+    async_register_blueprint_view(hass)
     await async_install_blueprint(hass)
     return True
 

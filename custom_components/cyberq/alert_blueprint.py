@@ -29,13 +29,17 @@ from __future__ import annotations
 import hashlib
 import logging
 from pathlib import Path
-from typing import Any, Final
+from typing import Final
 
+from aiohttp import web
 from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
 from homeassistant.components.automation.helpers import async_get_blueprints
 from homeassistant.components.blueprint import Blueprint
-from homeassistant.core import HomeAssistant
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.http import KEY_HASS
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util import yaml as yaml_util
@@ -49,9 +53,14 @@ BLUEPRINT_FILE: Final = Path(__file__).parent / "blueprints" / "cyberq_alert.yam
 # under the automation blueprint folder.
 BLUEPRINT_PATH: Final = "jchonig/cyberq_alert.yaml"
 
-# The description's version line; the installer fills in the
-# integration's version. A copy imported from GitHub keeps
-# "development", like the repository's 0.0.0 manifest version.
+# The integration serves the blueprint it installs here, and the installed
+# copy's source_url points here, so tools that compare a blueprint with
+# its source (Spook's blueprint updates) compare it with this integration.
+BLUEPRINT_URL: Final = f"/api/{DOMAIN}/blueprint/cyberq_alert.yaml"
+
+# The description's version line. The installed and served copies say
+# the integration's version; a copy imported from GitHub, or from a
+# development build (manifest version 0.0.0), says "development".
 VERSION_LINE: Final = "Version: development"
 DEVELOPMENT_VERSION: Final = "0.0.0"
 
@@ -63,6 +72,56 @@ STORAGE_VERSION: Final = 1
 
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
+
+
+async def async_render_blueprint(hass: HomeAssistant) -> Blueprint:
+    """Return the blueprint as the integration installs and serves it."""
+    bundled = await hass.async_add_executor_job(
+        yaml_util.load_yaml_dict, BLUEPRINT_FILE
+    )
+    metadata = bundled["blueprint"]
+    version = str((await async_get_integration(hass, DOMAIN)).version)
+    if version != DEVELOPMENT_VERSION:
+        metadata["description"] = metadata["description"].replace(
+            VERSION_LINE, f"Version: {version}"
+        )
+    try:
+        base = get_url(hass, allow_external=False, allow_cloud=False)
+    except NoURLAvailableError:
+        # Keep the GitHub URL from the file.
+        _LOGGER.debug("No internal URL; the blueprint keeps its GitHub URL")
+    else:
+        metadata["source_url"] = f"{base}{BLUEPRINT_URL}"
+    return Blueprint(
+        bundled,
+        path=BLUEPRINT_PATH,
+        expected_domain="automation",
+        schema=AUTOMATION_BLUEPRINT_SCHEMA,
+    )
+
+
+class CyberqBlueprintView(HomeAssistantView):
+    """
+    Serve the alert blueprint.
+
+    Without authentication: it's the public blueprint, and Spook fetches
+    a blueprint's source_url without credentials.
+    """
+
+    url = BLUEPRINT_URL
+    name = f"api:{DOMAIN}:blueprint"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Return the blueprint as YAML."""
+        blueprint = await async_render_blueprint(request.app[KEY_HASS])
+        return web.Response(text=blueprint.yaml(), content_type="text/yaml")
+
+
+@callback
+def async_register_blueprint_view(hass: HomeAssistant) -> None:
+    """Serve the alert blueprint at BLUEPRINT_URL."""
+    hass.http.register_view(CyberqBlueprintView())
 
 
 async def async_install_blueprint(hass: HomeAssistant) -> None:
@@ -84,24 +143,11 @@ async def _async_install_blueprint(hass: HomeAssistant) -> None:
     blueprints = async_get_blueprints(hass)
     target = blueprints.blueprint_folder / BLUEPRINT_PATH
 
-    def read() -> tuple[dict[str, Any], str | None]:
-        bundled = yaml_util.load_yaml_dict(BLUEPRINT_FILE)
-        current = target.read_text(encoding="utf-8") if target.exists() else None
-        return bundled, current
+    def read() -> str | None:
+        return target.read_text(encoding="utf-8") if target.exists() else None
 
-    bundled, current = await hass.async_add_executor_job(read)
-    version = str((await async_get_integration(hass, DOMAIN)).version)
-    if version != DEVELOPMENT_VERSION:
-        metadata = bundled["blueprint"]
-        metadata["description"] = metadata["description"].replace(
-            VERSION_LINE, f"Version: {version}"
-        )
-    blueprint = Blueprint(
-        bundled,
-        path=BLUEPRINT_PATH,
-        expected_domain="automation",
-        schema=AUTOMATION_BLUEPRINT_SCHEMA,
-    )
+    current = await hass.async_add_executor_job(read)
+    blueprint = await async_render_blueprint(hass)
     text = blueprint.yaml()
 
     store: Store[dict[str, str]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)

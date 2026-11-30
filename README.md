@@ -163,7 +163,14 @@ one. To notify several phones, create one automation per phone.
 The integration updates the blueprint when you update the integration,
 and reloads the automations that use it. The blueprint's description
 shows the integration version it came with; a copy imported from GitHub
-says "development". It doesn't overwrite a copy
+says "development".
+
+The integration also serves the blueprint it installs, at
+`/api/cyberq/blueprint/cyberq_alert.yaml` on your Home Assistant, and
+the installed copy's source URL points there (using Home Assistant's
+internal URL). Tools that check blueprints against their source, such
+as Spook's blueprint updates, then see it as current; if you edit it,
+they offer the integration's version back. It doesn't overwrite a copy
 you imported yourself or edited; it logs that it left it alone. To
 switch such a copy over to the integration's, delete it from the
 Blueprints page (after removing the automations that use it) and
