@@ -18,6 +18,11 @@
 	}
     },
     "entity": {
+	"button": {
+	    "reboot": {
+		"name": "Reboot"
+	    }
+	},
 	"binary_sensor": {
 	    "fan_shorted": {
 		"name": "Fan output shorted"
@@ -125,6 +130,9 @@
 	},
 	"device_not_loaded": {
 	    "message": "{device} is not loaded."
+	},
+	"reboot_failed": {
+	    "message": "Could not reboot the CyberQ: {error}"
 	},
 	"write_failed": {
 	    "message": "Could not update the CyberQ: {error}"

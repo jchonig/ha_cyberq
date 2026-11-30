@@ -36,6 +36,20 @@ UPDATE_INTERVAL: Final = timedelta(seconds=5)
 # time, and one failed poll shouldn't make every entity unavailable.
 UNAVAILABLE_AFTER: Final = timedelta(seconds=60)
 
+# How long a requested reboot may take before entities go unavailable.
+# The CyberQ WiFi stops answering for about 35 seconds, the CyberQ Cloud
+# for about 90.
+REBOOT_GRACE: Final = timedelta(minutes=3)
+
+# Fired, with the device_id, when a reboot is requested and when the
+# device is back; the logbook shows them in the device's activity.
+EVENT_REBOOT: Final = f"{DOMAIN}_reboot"
+ATTR_STAGE: Final = "stage"
+ATTR_SECONDS: Final = "seconds"
+STAGE_REQUESTED: Final = "requested"
+STAGE_BACK: Final = "back"
+STAGE_NOT_SEEN: Final = "not_seen"
+
 
 STATUS_ICONS: Final = {
     0: "mdi:fire",

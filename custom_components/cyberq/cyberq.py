@@ -676,6 +676,20 @@ class CyberqDevice:
         if not self.cyberq_cloud:
             await self._config()
 
+    async def async_reboot(self) -> None:
+        """
+        Reboot the CyberQ.
+
+        reboot.htm only asks for confirmation; its Yes button posts
+        RESET_CPU to booting.htm, which reboots the device. The
+        configuration is read again once it's back.
+        """
+        await self._post(
+            urllib.parse.urljoin(self._base_url, "booting.htm"),
+            data={"RESET_CPU": "1"},
+        )
+        self._last_config = None
+
     async def async_update(self) -> CyberqSensors:
         """Refresh the data."""
         self._sensors = copy.deepcopy(self._sensors)

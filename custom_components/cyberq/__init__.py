@@ -50,6 +50,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.CLIMATE,
     Platform.NUMBER,
     Platform.SELECT,
@@ -73,6 +74,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CyberqConfigEntry) -> bo
     """Set up BBQ Guru CyberQ Integration from a config entry."""
     coordinator = CyberqDataUpdateCoordinator(
         hass,
+        entry,
         CyberqDevice(
             host=entry.data[CONF_HOST],
             port=entry.data[CONF_PORT],

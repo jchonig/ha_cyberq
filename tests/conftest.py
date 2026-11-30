@@ -123,6 +123,7 @@ class FakeCyberq:
             aioclient_mock.get(f"{BASE_URL}/{page}", side_effect=self._get)
         for page in FORM_PAGES:
             aioclient_mock.post(f"{BASE_URL}/{page}", side_effect=self._post)
+        aioclient_mock.post(f"{BASE_URL}/booting.htm", side_effect=self._reboot)
 
     def gets(self, page: str) -> int:
         """Return how many times a page was read."""
@@ -167,6 +168,13 @@ class FakeCyberq:
 
     async def _get(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
         return self._response(method, url, self.pages[url.path.lstrip("/")])
+
+    async def _reboot(
+        self, method: str, url: URL, data: dict[str, Any]
+    ) -> AiohttpClientMockResponse:
+        # The device replies, then stops answering while it reboots.
+        self.posts.append(("booting.htm", dict(data)))
+        return self._response(method, url, load_page(self.model, "booting.htm"))
 
     async def _post(
         self, method: str, url: URL, data: dict[str, Any]
