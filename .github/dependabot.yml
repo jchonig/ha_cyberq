@@ -14,8 +14,9 @@ updates:
       # Dependabot should not update Home Assistant as that should match the homeassistant key in hacs.json
       - dependency-name: "homeassistant"
       # These match the homeassistant pin: the test plugin pins
-      # homeassistant itself, the frontend is the version that release
-      # requires, and pycares is the 4.x its aiodns works with.
+      # homeassistant itself, the frontend and xmltodict are the versions
+      # that release ships, and pycares is the 4.x its aiodns works with.
       - dependency-name: "pytest-homeassistant-custom-component"
       - dependency-name: "home-assistant-frontend"
+      - dependency-name: "xmltodict"
       - dependency-name: "pycares"
