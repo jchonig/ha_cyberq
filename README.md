@@ -116,11 +116,39 @@ the names in one request and the ramp probe in a second one.
 
 ## Notifications
 
-Install the following blueprint to configure notifications from the
-CyberQ. It doesn't notify when an entity comes back from unavailable
-or unknown, for example after a restart.
+The integration installs the **CyberQ Alerts** automation blueprint,
+which sends a notification to a phone when a pit or food probe changes
+state. To use it, go to Settings → Automations & scenes → Blueprints,
+select **CyberQ Alerts**, and fill in:
 
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fjchonig%2Fha_cyberq%2Frefs%2Fheads%2Fmain%2Fblueprints%2Fautomation%2Fcyberq_alert.yaml)
+- **Probe status sensors**: the pit and probe status sensors to watch,
+  such as `sensor.cyberq_1234_pit_status`.
+- **Notification device**: a phone running the Home Assistant companion
+  app.
+- **States** (under _Advanced Configuration_): the states that send a
+  notification. The default is alarm, done, error, high, low and ok;
+  hold and shutdown are also available.
+
+A notification names the probe and its new state, and shows the
+previous state and the current and target temperatures. Coming back
+from unavailable or unknown, for example after a restart, doesn't send
+one. To notify several phones, create one automation per phone.
+
+- **Android**: notifications are grouped by CyberQ, and only the latest
+  one per probe is kept. They use the `alarm_stream` channel, which
+  sounds even when the phone is muted; _Advanced Configuration_ lets you
+  pick another channel.
+- **iOS**: notifications are critical alerts, which sound even when the
+  phone is muted. Allow critical alerts for the companion app.
+
+The integration updates the blueprint when you update the integration,
+and reloads the automations that use it. It doesn't overwrite a copy
+you imported yourself or edited; it logs that it left it alone. To
+switch such a copy over to the integration's, delete it from the
+Blueprints page (after removing the automations that use it) and
+restart Home Assistant, or import it again with this button:
+
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fjchonig%2Fha_cyberq%2Frefs%2Fheads%2Fmain%2Fcustom_components%2Fcyberq%2Fblueprints%2Fcyberq_alert.yaml)
 
 ## Dashboard
 

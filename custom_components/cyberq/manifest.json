@@ -1,6 +1,7 @@
 {
   "domain": "cyberq",
   "name": "BBQ Guru CyberQ Integration",
+  "after_dependencies": ["automation", "blueprint"],
   "codeowners": ["@jchonig"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
