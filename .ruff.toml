@@ -43,4 +43,5 @@ max-complexity = 25
     "PLR2004", # magic values are the expected readings
     "SLF001",  # tests reach into private state
     "INP001",  # tests is a package only for relative imports
+    "ASYNC240", # tests read and write small files in tmp_path
 ]

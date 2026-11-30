@@ -1,32 +1,39 @@
 blueprint:
   name: CyberQ Alerts
   domain: automation
-  source_url: https://raw.githubusercontent.com/jchonig/ha_cyberq/refs/heads/main/blueprints/automation/cyberq_alert.yaml
+  source_url: https://raw.githubusercontent.com/jchonig/ha_cyberq/refs/heads/main/custom_components/cyberq/blueprints/cyberq_alert.yaml
   author: "Jeffrey Honig <jchonig@github.com>"
   description: |
     # CyberQ Notifications
-    Notify on state transitions of CyberQ WiFi and CyperQ Cloud pit and food probes.
+    Notify a phone when a CyberQ WiFi or CyberQ Cloud pit or food probe changes state.
 
-    #$ Instructions
-    1. Select the entities of the Pit(s) and Probe(s) to monitor.
-    2. Select the device to receive notifications.
-    3. (Optional) Select the target states.
-    4. Hit *Save*.
-    5. (Optional) Choose an unique name (if you will have multiple versions).
+    ## Instructions
+    1. Select the status sensors of the pit and probes to monitor.
+    2. Select the phone to notify. It needs the Home Assistant companion app.
+    3. (Optional) Select the target states under *Advanced Configuration*.
+    4. Select *Save* and give the automation a name.
 
     ## Notes
-    When one of the selected entities enters one of the target states, a notification will be sent to your device.
+    When a selected sensor enters one of the target states, the phone gets a notification
+    with the probe's name, its new and previous state, and its current and target temperature.
     Coming back from unavailable or unknown, for example after a restart, doesn't send one.
 
-    Multiple automations are using this blueprint are valid if are saved with different names.
-    Multiple automations will allow Different mobile devices to be notified about different states.
+    To notify several phones, or different states on different phones, create one automation
+    per phone, each with its own name.
 
-    On Android, notifications are grouped by the CyberQ device and tagged by the probe so that only the last notification from a given probe is shown.
-    Notifications are also shown as alarms so that they will always be heard, even if the phone is on vibration.
-    This can be changed in the *Advanced Options* section.
+    On Android, notifications are grouped by CyberQ and tagged by probe, so only the latest
+    notification for each probe is shown. They use the *alarm_stream* channel, which sounds
+    even when the phone is muted; you can change the channel under *Advanced Configuration*.
+
+    On iOS, notifications are critical alerts, which sound even when the phone is muted or in
+    a Focus mode. The companion app needs permission to send critical alerts.
+
+    The CyberQ integration installs and updates this blueprint. It doesn't overwrite a copy
+    you imported yourself or edited.
   input:
     cyberq_entities:
-      name: CyberQ Device
+      name: Probe status sensors
+      description: The pit and probe status sensors to monitor.
       selector:
         entity:
           integration: cyberq
@@ -36,8 +43,7 @@ blueprint:
     notify_device:
       name: Notification Device
       description: |
-        The Device running the official Home Assistant app to receive notifications.
-      default: false
+        The phone, running the Home Assistant companion app, to notify.
       selector:
         device:
           integration: mobile_app
@@ -123,7 +129,7 @@ action:
       {% set temp_unit = state_attr(probe_id, 'temperature_unit') or '°F' %}
 
       Previous State: {{ trigger.from_state.state }}
-      Current Current: {{ state_attr(probe_id, 'current_temperature') }}{{ temp_unit }}
+      Current Temperature: {{ state_attr(probe_id, 'current_temperature') }}{{ temp_unit }}
       Target Temperature: {{ state_attr(probe_id, 'temperature') }}{{ temp_unit }}
     data:
       visibility: public
