@@ -37,6 +37,7 @@ from homeassistant.components.blueprint import Blueprint
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
 from homeassistant.util import yaml as yaml_util
 
 from .const import DOMAIN
@@ -47,6 +48,12 @@ BLUEPRINT_FILE: Final = Path(__file__).parent / "blueprints" / "cyberq_alert.yam
 # Where Home Assistant's import dialog puts it when imported from GitHub,
 # under the automation blueprint folder.
 BLUEPRINT_PATH: Final = "jchonig/cyberq_alert.yaml"
+
+# The description's version line; the installer fills in the
+# integration's version. A copy imported from GitHub keeps
+# "development", like the repository's 0.0.0 manifest version.
+VERSION_LINE: Final = "Version: development"
+DEVELOPMENT_VERSION: Final = "0.0.0"
 
 # The SHA-256 of each blueprint file the integration wrote. A file whose
 # hash doesn't match was imported by hand or edited, and is left alone.
@@ -83,6 +90,12 @@ async def _async_install_blueprint(hass: HomeAssistant) -> None:
         return bundled, current
 
     bundled, current = await hass.async_add_executor_job(read)
+    version = str((await async_get_integration(hass, DOMAIN)).version)
+    if version != DEVELOPMENT_VERSION:
+        metadata = bundled["blueprint"]
+        metadata["description"] = metadata["description"].replace(
+            VERSION_LINE, f"Version: {version}"
+        )
     blueprint = Blueprint(
         bundled,
         path=BLUEPRINT_PATH,

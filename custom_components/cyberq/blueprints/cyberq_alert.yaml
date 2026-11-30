@@ -4,7 +4,11 @@ blueprint:
   source_url: https://raw.githubusercontent.com/jchonig/ha_cyberq/refs/heads/main/custom_components/cyberq/blueprints/cyberq_alert.yaml
   author: "Jeffrey Honig <jchonig@github.com>"
   description: |
+    <img src="https://brands.home-assistant.io/cyberq/icon.png" alt="CyberQ" width="64">
+
     # CyberQ Notifications
+    Version: development
+
     Notify a phone when a CyberQ WiFi or CyberQ Cloud pit or food probe changes state.
 
     ## Instructions

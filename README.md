@@ -161,7 +161,9 @@ one. To notify several phones, create one automation per phone.
   phone is muted. Allow critical alerts for the companion app.
 
 The integration updates the blueprint when you update the integration,
-and reloads the automations that use it. It doesn't overwrite a copy
+and reloads the automations that use it. The blueprint's description
+shows the integration version it came with; a copy imported from GitHub
+says "development". It doesn't overwrite a copy
 you imported yourself or edited; it logs that it left it alone. To
 switch such a copy over to the integration's, delete it from the
 Blueprints page (after removing the automations that use it) and

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
@@ -92,6 +93,37 @@ async def test_installs_missing_blueprint(
         "cyberq_channel",
     }
     assert reloads == []
+    assert "Version: development" in blueprint.metadata["description"]
+    assert (
+        "brands.home-assistant.io/cyberq/icon.png" in blueprint.metadata["description"]
+    )
+
+
+def _integration_version(version: str) -> Any:
+    """Patch the integration's version, as a release build sets it."""
+
+    async def get(hass: HomeAssistant, domain: str) -> SimpleNamespace:
+        return SimpleNamespace(version=version)
+
+    return patch("custom_components.cyberq.alert_blueprint.async_get_integration", get)
+
+
+async def test_release_version_is_shown(
+    hass: HomeAssistant,
+    reloads: list[ServiceCall],
+    target: Path,
+) -> None:
+    """A release fills in its version; the next release updates it."""
+    with _integration_version("0.5.1"):
+        await async_install_blueprint(hass)
+    text = target.read_text(encoding="utf-8")
+    assert "Version: 0.5.1" in text
+    assert "Version: development" not in text
+
+    with _integration_version("0.5.2"):
+        await async_install_blueprint(hass)
+    assert "Version: 0.5.2" in target.read_text(encoding="utf-8")
+    assert len(reloads) == 1
 
 
 async def test_installed_on_setup(
