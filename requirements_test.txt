@@ -2,9 +2,11 @@
 # Pins homeassistant==2025.3.0, the minimum version in hacs.json, and
 # brings pytest, pytest-asyncio, pytest-cov and syrupy.
 pytest-homeassistant-custom-component==0.13.221
-# From manifest.json; the test harness doesn't install integration
-# requirements.
-xmltodict>=0.13.0
+# manifest.json asks for xmltodict>=0.13.0, which the test harness
+# doesn't install. This is the version Home Assistant 2025.3.0 ships
+# (its rest integration pins it), so the tests run on the oldest one
+# users get.
+xmltodict==0.13.0
 # The integration depends on frontend, which needs the frontend package.
 # This is the version Home Assistant 2025.3.0 requires.
 home-assistant-frontend==20250305.0
