@@ -14,7 +14,7 @@
 // card colored by distance from the setpoint (see BANDS); without it
 // they fall back to plain entities cards.
 //
-// The graph uses apexcharts-card if installed, else mini-graph-card,
+// The graph uses plotly-graph-card if installed, else mini-graph-card,
 // else the core history graph. Probes unplugged when the view is built
 // are left out of the custom graphs.
 //
@@ -201,9 +201,9 @@ class StrategyViewCyberq {
                 e = device.entities;
                 name = name || device.name;
             }
-            const [mushroom, apex, miniGraph] = await Promise.all([
+            const [mushroom, plotly, miniGraph] = await Promise.all([
                 haveCard("mushroom-template-card"),
-                haveCard("apexcharts-card"),
+                haveCard("plotly-graph"),
                 haveCard("mini-graph-card"),
             ]);
             const temps = mushroom ? tempUnit(hass) : null;
@@ -212,10 +212,10 @@ class StrategyViewCyberq {
                 type: "sections",
                 max_columns: 3,
                 sections: [
-                    CyberqView.sectionGraph(e, hass, { apex, miniGraph }),
+                    CyberqView.sectionGraph(e, hass, { plotly, miniGraph }),
                     CyberqView.sectionStatus(e, hass, temps,
                                              config.device_id),
-                    CyberqView.sectionHint(temps, { apex, miniGraph }),
+                    CyberqView.sectionHint(temps, { plotly, miniGraph }),
                 ].filter((s) => s !== null),
             };
         } catch (error) {
@@ -233,17 +233,16 @@ class CyberqView {
     }
 
     // Temperature graph, best available first:
-    //   apexcharts-card: axes, tooltips, dashed setpoint lines;
+    //   plotly-graph-card: axes, tooltips, dashed setpoint lines;
     //   mini-graph-card: compact lines, no time axis;
     //   core history graph.
-    // The custom graphs get a fixed series list (apexcharts-card does
-    // not reload history when reconfigured): probes unplugged when the
-    // view is built are left out, and with apexcharts-card a probe
-    // unplugged later loses its setpoint line through a transform.
+    // The custom graphs get a fixed series list: probes unplugged when
+    // the view is built are left out, and with plotly-graph-card a probe
+    // unplugged later loses its setpoint line through a filter.
     static sectionGraph(e, hass, cards) {
         let card = null;
-        if (e.pit_probe && cards.apex) {
-            card = CyberqView.cardGraph(e, hass, "apex");
+        if (e.pit_probe && cards.plotly) {
+            card = CyberqView.cardGraph(e, hass, "plotly");
         } else if (e.pit_probe && cards.miniGraph) {
             card = CyberqView.cardGraph(e, hass, "mini");
         }
@@ -253,22 +252,21 @@ class CyberqView {
 
     // Current and setpoint series for one climate entity, without names.
     static series(kind, entity, color, status) {
-        if (kind === "apex") {
+        if (kind === "plotly") {
             const target = {
-                entity: entity, attribute: "temperature", color: color,
-                stroke_width: 1, stroke_dash: 6, curve: "stepline",
-                opacity: 0.8,
+                entity: entity, attribute: "temperature", opacity: 0.8,
+                line: { color: color, width: 1, dash: "dash", shape: "hv" },
             };
             if (status) {
-                target.transform = `const s = hass.states['${status}'];`
-                    + " return s && PROBE_OFF.includes(s.state)"
-                    + " ? null : x;";
-                target.transform = target.transform.replace(
-                    "PROBE_OFF", JSON.stringify(PROBE_OFF));
+                // Drop every point while the probe reads as unplugged.
+                target.filters = [{
+                    filter: `((s) => !s || !${JSON.stringify(PROBE_OFF)}`
+                        + `.includes(s.state))(hass.states['${status}'])`,
+                }];
             }
             return [
                 { entity: entity, attribute: "current_temperature",
-                  color: color, stroke_width: 2 },
+                  line: { color: color, width: 2 } },
                 target,
             ];
         }
@@ -309,19 +307,19 @@ class CyberqView {
                       { ...tgt, name: `${now.name} target` });
         }
 
-        if (kind === "apex") {
+        if (kind === "plotly") {
             return {
-                type: "custom:apexcharts-card",
-                graph_span: "2h",
-                header: { show: false },
-                all_series_config: { show: { legend_value: false } },
-                yaxis: [{ decimals: 0 }],
-                apex_config: {
-                    chart: { height: 280 },
-                    legend: { show: true, position: "top" },
-                    tooltip: { x: { format: "HH:mm" } },
+                type: "custom:plotly-graph",
+                hours_to_show: 2,
+                layout: {
+                    height: 280,
+                    legend: {
+                        orientation: "h", x: 0, y: 1, yanchor: "bottom",
+                    },
+                    xaxis: { hoverformat: "%H:%M" },
+                    yaxis: { tickformat: ".0f" },
                 },
-                series: list,
+                entities: list,
                 grid_options: { columns: "full" },
             };
         }
@@ -432,9 +430,9 @@ class CyberqView {
                 + " card per cook and probe, colored by how close it is"
                 + " to the setpoint.");
         }
-        if (!cards.apex) {
+        if (!cards.plotly) {
             const now = cards.miniGraph ? "mini-graph-card" : "a basic graph";
-            tips.push("Install **ApexCharts Card** from the Marketplace for"
+            tips.push("Install **Plotly Graph Card** from the Marketplace for"
                 + " a graph with time and temperature axes and setpoint"
                 + ` lines (now using ${now}).`);
         }
