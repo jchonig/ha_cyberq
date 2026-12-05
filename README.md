@@ -213,7 +213,7 @@ frontend cards when they are installed:
   temperature colored by how close it is to the setpoint. Select
   the card to open the thermostat; select the icon or hold the
   card to rename it.
-- [ApexCharts Card](https://github.com/RomRider/apexcharts-card):
+- [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card):
   graph with time and temperature axes and dashed setpoint lines.
   Without it, [mini-graph-card](https://github.com/kalkih/mini-graph-card)
   is used, or the core history graph.
